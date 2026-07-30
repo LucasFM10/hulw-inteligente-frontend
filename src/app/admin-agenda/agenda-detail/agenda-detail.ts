@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional } from '../agenda';
+import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate } from '../agenda';
+
 
 @Component({
   selector: 'app-agenda-detail',
@@ -120,7 +121,150 @@ export class AgendaDetail implements OnInit {
     return map[motivo] || motivo;
   }
 
+  // --- Modal Prontidão Operacional ---
+  modalProntidaoAberto = false;
+  itemProntidao: ItemAgendaCirurgica | null = null;
+  itemProntidaoSessaoId = '';
+  prontidaoForm = {
+    status: 'NAO_AVALIADO' as StatusProntidaoOperacional,
+    categoria: null as CategoriaImpedimentoProntidao | null,
+    observacoes: ''
+  };
+  loadingProntidaoModal = false;
+  erroProntidaoModal = '';
+
+  categoriasImpedimento: { value: CategoriaImpedimentoProntidao; label: string }[] = [
+    { value: 'PACIENTE', label: 'Paciente' },
+    { value: 'SALA', label: 'Sala' },
+    { value: 'EQUIPE', label: 'Equipe' },
+    { value: 'EQUIPAMENTO', label: 'Equipamento' },
+    { value: 'MATERIAL', label: 'Material' },
+    { value: 'OPME', label: 'OPME' },
+    { value: 'OUTRO', label: 'Outro' }
+  ];
+
+  getProntidaoStatusLabel(status?: string): string {
+    const map: Record<string, string> = {
+      NAO_AVALIADO: 'Não avaliado',
+      PENDENTE: 'Pendente',
+      PRONTO: 'Pronto',
+      IMPEDIMENTO: 'Impedimento'
+    };
+    return map[status || 'NAO_AVALIADO'] || 'Não avaliado';
+  }
+
+  getProntidaoCategoriaLabel(cat?: string | null): string {
+    if (!cat) return '';
+    const map: Record<string, string> = {
+      PACIENTE: 'Paciente',
+      SALA: 'Sala',
+      EQUIPE: 'Equipe',
+      EQUIPAMENTO: 'Equipamento',
+      MATERIAL: 'Material',
+      OPME: 'OPME',
+      OUTRO: 'Outro'
+    };
+    return map[cat] || cat;
+  }
+
+  getProntidaoBadgeClass(status?: string): string {
+    const s = status || 'NAO_AVALIADO';
+    switch (s) {
+      case 'PRONTO':
+        return 'bg-emerald-50 text-emerald-800 ring-emerald-600/30';
+      case 'IMPEDIMENTO':
+        return 'bg-rose-50 text-rose-800 ring-rose-600/30';
+      case 'PENDENTE':
+        return 'bg-amber-50 text-amber-800 ring-amber-600/30';
+      case 'NAO_AVALIADO':
+      default:
+        return 'bg-slate-100 text-slate-700 ring-slate-300';
+    }
+  }
+
+  abrirModalProntidao(sessaoId: string, item: ItemAgendaCirurgica) {
+    this.itemProntidaoSessaoId = sessaoId;
+    this.itemProntidao = item;
+    this.prontidaoForm = {
+      status: (item.prontidao_status || 'NAO_AVALIADO') as StatusProntidaoOperacional,
+      categoria: (item.prontidao_categoria_impedimento || null) as CategoriaImpedimentoProntidao | null,
+      observacoes: item.prontidao_observacoes || ''
+    };
+    this.erroProntidaoModal = '';
+    this.loadingProntidaoModal = false;
+    this.modalProntidaoAberto = true;
+  }
+
+  fecharModalProntidao() {
+    this.modalProntidaoAberto = false;
+    this.itemProntidao = null;
+    this.itemProntidaoSessaoId = '';
+    this.erroProntidaoModal = '';
+    this.loadingProntidaoModal = false;
+  }
+
+  onProntidaoStatusChange(novoStatus: StatusProntidaoOperacional) {
+    this.prontidaoForm.status = novoStatus;
+    if (novoStatus !== 'IMPEDIMENTO') {
+      this.prontidaoForm.categoria = null;
+    }
+    if (novoStatus === 'NAO_AVALIADO') {
+      this.prontidaoForm.observacoes = '';
+    }
+  }
+
+  salvarProntidao() {
+    if (!this.itemProntidao || !this.itemProntidaoSessaoId || this.loadingProntidaoModal) return;
+
+
+    if (this.prontidaoForm.status === 'IMPEDIMENTO' && !this.prontidaoForm.categoria) {
+      this.erroProntidaoModal = 'É obrigatório selecionar a categoria do impedimento.';
+      return;
+    }
+
+    this.loadingProntidaoModal = true;
+    this.erroProntidaoModal = '';
+
+    const payload: ProntidaoOperacionalUpdate = {
+      prontidao_status: this.prontidaoForm.status,
+      prontidao_categoria_impedimento: this.prontidaoForm.status === 'IMPEDIMENTO' ? this.prontidaoForm.categoria : null,
+      prontidao_observacoes: this.prontidaoForm.status !== 'NAO_AVALIADO' && this.prontidaoForm.observacoes.trim() ? this.prontidaoForm.observacoes.trim() : null
+    };
+
+    this.agendaService.atualizarProntidao(this.itemProntidaoSessaoId, this.itemProntidao.id, payload).subscribe({
+      next: (res) => {
+        if (this.agenda?.sessoes) {
+          const sessao = this.agenda.sessoes.find(s => s.id === this.itemProntidaoSessaoId);
+          if (sessao?.itens) {
+            const itemLocal = sessao.itens.find(i => i.id === this.itemProntidao?.id);
+            if (itemLocal) {
+              itemLocal.prontidao_status = res.prontidao_status;
+              itemLocal.prontidao_categoria_impedimento = res.prontidao_categoria_impedimento;
+              itemLocal.prontidao_observacoes = res.prontidao_observacoes;
+              itemLocal.prontidao_avaliado_em = res.prontidao_avaliado_em;
+              itemLocal.prontidao_avaliado_por_id = res.prontidao_avaliado_por_id;
+            }
+          }
+        }
+        this.sucesso = 'Prontidão operacional atualizada com sucesso!';
+        setTimeout(() => this.sucesso = '', 4000);
+        this.fecharModalProntidao();
+      },
+      error: (err) => {
+        this.loadingProntidaoModal = false;
+        if (err.status === 422) {
+          this.erroProntidaoModal = 'Inconsistência nos dados de prontidão fornecidos.';
+        } else if (err.error?.detail) {
+          this.erroProntidaoModal = typeof err.error.detail === 'string' ? err.error.detail : 'Erro ao atualizar prontidão.';
+        } else {
+          this.erroProntidaoModal = 'Erro de comunicação ao salvar a prontidão operacional.';
+        }
+      }
+    });
+  }
+
   // Adicionado trackBy para performance
+
   trackById(index: number, item: any): string {
     return item.id;
   }

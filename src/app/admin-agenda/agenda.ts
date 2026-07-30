@@ -57,6 +57,33 @@ export interface PreenchimentoAutomaticoResponse {
   sessao: SessaoCirurgica;
 }
 
+export type StatusProntidaoOperacional = 'NAO_AVALIADO' | 'PENDENTE' | 'PRONTO' | 'IMPEDIMENTO';
+
+export type CategoriaImpedimentoProntidao =
+  | 'PACIENTE'
+  | 'SALA'
+  | 'EQUIPE'
+  | 'EQUIPAMENTO'
+  | 'MATERIAL'
+  | 'OPME'
+  | 'OUTRO';
+
+export interface ProntidaoOperacionalUpdate {
+  prontidao_status: StatusProntidaoOperacional;
+  prontidao_categoria_impedimento?: CategoriaImpedimentoProntidao | null;
+  prontidao_observacoes?: string | null;
+}
+
+export interface ProntidaoOperacionalResponse {
+  item_id: string;
+  sessao_id: string;
+  prontidao_status: StatusProntidaoOperacional;
+  prontidao_categoria_impedimento?: CategoriaImpedimentoProntidao | null;
+  prontidao_observacoes?: string | null;
+  prontidao_avaliado_em?: string | null;
+  prontidao_avaliado_por_id?: string | null;
+}
+
 export interface ItemAgendaCirurgica {
   id: string;
   sessao_id: string;
@@ -76,7 +103,14 @@ export interface ItemAgendaCirurgica {
   prioridade?: string;
   medida_judicial?: boolean;
   status_busca_ativa?: string;
+  // Campos de Prontidão Operacional
+  prontidao_status?: StatusProntidaoOperacional;
+  prontidao_categoria_impedimento?: CategoriaImpedimentoProntidao | null;
+  prontidao_observacoes?: string | null;
+  prontidao_avaliado_em?: string | null;
+  prontidao_avaliado_por_id?: string | null;
 }
+
 
 export interface EntradaFilaElegivel {
   id: string;
@@ -207,7 +241,16 @@ export class AgendaService {
     return this.http.post<ItemAgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/desfecho`, payload);
   }
 
+  // --- Prontidão Operacional ---
+  atualizarProntidao(sessaoId: string, itemId: string, payload: ProntidaoOperacionalUpdate): Observable<ProntidaoOperacionalResponse> {
+    return this.http.patch<ProntidaoOperacionalResponse>(
+      `${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/prontidao`,
+      payload
+    );
+  }
+
   // --- Auxiliares ---
+
   listarSalas(): Observable<SalaCirurgica[]> {
     return this.http.get<SalaCirurgica[]>(`${CONFIG.API_URL}/admin/salas-cirurgicas`);
   }
