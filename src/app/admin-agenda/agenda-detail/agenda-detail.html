@@ -240,7 +240,8 @@
                 </div>
                 <div class="flex items-center gap-1 col-span-2 mt-1">
                   <button (click)="abrirModalProntidao(sessao.id, item)" class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset transition-all hover:opacity-80 cursor-pointer" [ngClass]="getProntidaoBadgeClass(item.prontidao_status)" title="Clique para editar Prontidão Operacional">
-                    <span>📋 Prontidão: {{ getProntidaoStatusLabel(item.prontidao_status) }}</span>
+                    <span>Prontidão: {{ getProntidaoStatusLabel(item.prontidao_status) }}</span>
+
                     <span *ngIf="item.prontidao_status === 'IMPEDIMENTO' && item.prontidao_categoria_impedimento" class="text-[10px] font-bold underline ml-0.5">({{ getProntidaoCategoriaLabel(item.prontidao_categoria_impedimento) }})</span>
                   </button>
                 </div>
@@ -660,8 +661,9 @@
 
         <!-- Aviso para NÃO_AVALIADO -->
         <div *ngIf="prontidaoForm.status === 'NAO_AVALIADO'" class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
-          ℹ️ A avaliação de prontidão será redefinida (categoria e observações anteriores serão zeradas).
+          A avaliação de prontidão será redefinida (categoria e observações anteriores serão zeradas).
         </div>
+
 
         <!-- Categoria do Impedimento (Apenas para IMPEDIMENTO) -->
         <div *ngIf="prontidaoForm.status === 'IMPEDIMENTO'">
