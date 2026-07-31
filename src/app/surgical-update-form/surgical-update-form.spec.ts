@@ -1,17 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { SurgicalUpdateForm } from './surgical-update-form';
+import { SurgicalUpdateFormComponent } from './surgical-update-form';
 
-describe('SurgicalUpdateForm', () => {
-  let component: SurgicalUpdateForm;
-  let fixture: ComponentFixture<SurgicalUpdateForm>;
+describe('SurgicalUpdateFormComponent', () => {
+  let component: SurgicalUpdateFormComponent;
+  let fixture: ComponentFixture<SurgicalUpdateFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SurgicalUpdateForm],
+      imports: [SurgicalUpdateFormComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SurgicalUpdateForm);
+    fixture = TestBed.createComponent(SurgicalUpdateFormComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

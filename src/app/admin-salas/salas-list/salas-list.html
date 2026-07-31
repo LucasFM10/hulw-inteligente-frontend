@@ -1,0 +1,344 @@
+<div class="flex min-h-screen bg-slate-50 font-sans">
+  <!-- SIDEBAR -->
+  <aside class="hidden md:flex w-64 flex-shrink-0 flex-col bg-slate-800 text-white sticky top-0 h-screen overflow-y-auto">
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-700">
+      <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-sky-500 font-bold text-sm">✚</div>
+      <div>
+        <p class="text-sm font-bold leading-none tracking-wide">HULW</p>
+        <p class="text-xs text-slate-400 leading-none mt-0.5">Bloco Cirúrgico</p>
+      </div>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <a routerLink="/admin" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" /></svg>
+        Dashboard
+      </a>
+      <a routerLink="/admin/agenda" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+        Agenda Cirúrgica
+      </a>
+      <a routerLink="/admin/salas-cirurgicas" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium bg-slate-700 text-white transition-colors">
+        <svg class="h-5 w-5 text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+        Salas Cirúrgicas
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <main class="flex-1 flex flex-col h-screen overflow-hidden">
+    <div class="flex-1 overflow-y-auto">
+      <div class="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
+        <!-- HEADER -->
+        <div class="sm:flex sm:items-center sm:justify-between mb-8">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Salas Cirúrgicas</h1>
+            <p class="mt-1 text-sm text-slate-600">Cadastro e gestão de salas cirúrgicas do bloco operatório.</p>
+          </div>
+          <div class="mt-4 sm:mt-0 flex items-center gap-3">
+            <button
+              id="btn-nova-sala"
+              type="button"
+              (click)="abrirModalCriar()"
+              class="inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 transition-colors"
+            >
+              + Nova Sala
+            </button>
+          </div>
+        </div>
+
+        <!-- MENSAGENS FEEDBACK -->
+        <div *ngIf="successMessage" class="mb-6 rounded-lg bg-green-50 p-4 border border-green-200 text-green-800 text-sm flex items-center justify-between">
+          <span>{{ successMessage }}</span>
+          <button type="button" (click)="successMessage = null" class="text-green-600 hover:text-green-800 font-bold">×</button>
+        </div>
+
+        <div *ngIf="errorMessage" class="mb-6 rounded-lg bg-red-50 p-4 border border-red-200 text-red-800 text-sm flex items-center justify-between">
+          <span>{{ errorMessage }}</span>
+          <button type="button" (click)="errorMessage = null" class="text-red-600 hover:text-red-800 font-bold">×</button>
+        </div>
+
+        <!-- BARRA DE FILTRO -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 mb-6 p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center cursor-pointer">
+              <input
+                id="checkbox-exibir-inativas"
+                type="checkbox"
+                [checked]="exibirInativas"
+                (change)="toggleExibirInativas()"
+                class="sr-only peer"
+              />
+              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600 relative"></div>
+              <span class="ml-3 text-sm font-medium text-slate-700">Exibir salas inativas</span>
+            </label>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+            Exibindo {{ salasExibidas.length }} de {{ salas.length }} salas
+          </span>
+        </div>
+
+        <!-- ESTADO DE CARREGAMENTO -->
+        <div *ngIf="isLoading" class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+          <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-sky-600"></div>
+          <p class="mt-3 text-sm text-slate-600">Carregando salas cirúrgicas...</p>
+        </div>
+
+        <!-- ESTADO VAZIO -->
+        <div *ngIf="!isLoading && salasExibidas.length === 0" class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+          <p class="text-base font-medium text-slate-800">Nenhuma sala cirúrgica encontrada.</p>
+          <p class="text-sm text-slate-500 mt-1">Clique no botão acima para cadastrar a primeira sala cirúrgica.</p>
+        </div>
+
+        <!-- TABELA DE SALAS -->
+        <div *ngIf="!isLoading && salasExibidas.length > 0" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-50 text-slate-700 font-semibold">
+                <tr>
+                  <th class="py-3.5 px-4 sm:px-6">Nome</th>
+                  <th class="py-3.5 px-4">Código</th>
+                  <th class="py-3.5 px-4">Tipo</th>
+                  <th class="py-3.5 px-4">Bloco</th>
+                  <th class="py-3.5 px-4">Andar</th>
+                  <th class="py-3.5 px-4">Capacidade Anestesia</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right sm:pr-6">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr *ngFor="let sala of salasExibidas" [class.bg-slate-50]="!sala.ativa" class="hover:bg-slate-50/80 transition-colors">
+                  <td class="py-4 px-4 sm:px-6 font-semibold text-slate-900">
+                    {{ sala.nome }}
+                    <p *ngIf="sala.descricao" class="text-xs font-normal text-slate-500 truncate max-w-xs mt-0.5">{{ sala.descricao }}</p>
+                  </td>
+                  <td class="py-4 px-4 font-mono text-xs text-slate-600">
+                    {{ sala.codigo || '-' }}
+                  </td>
+                  <td class="py-4 px-4 text-slate-600">
+                    {{ sala.tipo_sala || '-' }}
+                  </td>
+                  <td class="py-4 px-4 text-slate-600">
+                    {{ sala.bloco_cirurgico || '-' }}
+                  </td>
+                  <td class="py-4 px-4 text-slate-600">
+                    {{ sala.andar || '-' }}
+                  </td>
+                  <td class="py-4 px-4 text-slate-600">
+                    {{ sala.capacidade_anestesia || '-' }}
+                  </td>
+                  <td class="py-4 px-4">
+                    <span
+                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                      [ngClass]="sala.ativa ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'"
+                    >
+                      {{ sala.ativa ? 'Ativa' : 'Inativa' }}
+                    </span>
+                  </td>
+                  <td class="py-4 px-4 text-right sm:pr-6 space-x-2">
+                    <button
+                      type="button"
+                      (click)="abrirModalEditar(sala)"
+                      class="inline-flex items-center text-xs font-medium text-sky-600 hover:text-sky-800 bg-sky-50 px-2.5 py-1 rounded border border-sky-200 hover:bg-sky-100 transition-colors"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      *ngIf="sala.ativa"
+                      type="button"
+                      (click)="abrirConfirmacaoDesativacao(sala)"
+                      class="inline-flex items-center text-xs font-medium text-red-600 hover:text-red-800 bg-red-50 px-2.5 py-1 rounded border border-red-200 hover:bg-red-100 transition-colors"
+                    >
+                      Desativar
+                    </button>
+                    <button
+                      *ngIf="!sala.ativa"
+                      type="button"
+                      (click)="reativar(sala)"
+                      class="inline-flex items-center text-xs font-medium text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                    >
+                      Reativar
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL FORMULÁRIO (CRIAR / EDITAR) -->
+<div *ngIf="isModalOpen" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
+    <div class="fixed inset-0 bg-slate-900/50 transition-opacity" (click)="fecharModal()"></div>
+
+    <div class="relative transform overflow-hidden rounded-xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+      <form [formGroup]="salaForm" (ngSubmit)="salvarSala()">
+        <div class="bg-white px-6 pt-6 pb-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <h3 class="text-lg font-bold text-slate-900" id="modal-title">
+              {{ isEditing ? 'Editar Sala Cirúrgica' : 'Cadastrar Sala Cirúrgica' }}
+            </h3>
+            <button type="button" (click)="fecharModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+          </div>
+
+          <div *ngIf="modalError" class="mb-4 rounded-lg bg-red-50 p-3 border border-red-200 text-red-800 text-xs">
+            {{ modalError }}
+          </div>
+
+          <div class="space-y-4 text-sm">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Nome da Sala <span class="text-red-500">*</span></label>
+              <input
+                id="input-nome"
+                type="text"
+                formControlName="nome"
+                placeholder="Ex: Sala 01 - Cirurgia Geral"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block font-medium text-slate-700 mb-1">Código</label>
+                <input
+                  id="input-codigo"
+                  type="text"
+                  formControlName="codigo"
+                  placeholder="Ex: SALA-01"
+                  class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 mb-1">Tipo da Sala</label>
+                <input
+                  id="input-tipo-sala"
+                  type="text"
+                  formControlName="tipo_sala"
+                  placeholder="Ex: Ambulatorial"
+                  class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block font-medium text-slate-700 mb-1">Bloco</label>
+                <input
+                  id="input-bloco"
+                  type="text"
+                  formControlName="bloco_cirurgico"
+                  placeholder="Ex: Bloco A"
+                  class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 mb-1">Andar</label>
+                <input
+                  id="input-andar"
+                  type="text"
+                  formControlName="andar"
+                  placeholder="Ex: 2º Andar"
+                  class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 mb-1">Cap. Anestesia</label>
+                <input
+                  id="input-capacidade-anestesia"
+                  type="text"
+                  formControlName="capacidade_anestesia"
+                  placeholder="Ex: Geral"
+                  class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Descrição / Observações</label>
+              <textarea
+                id="textarea-descricao"
+                formControlName="descricao"
+                rows="2"
+                placeholder="Detalhes adicionais sobre a sala..."
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+              ></textarea>
+            </div>
+
+            <div *ngIf="isEditing" class="flex items-center gap-2 pt-1">
+              <input
+                id="checkbox-ativa"
+                type="checkbox"
+                formControlName="ativa"
+                class="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+              />
+              <label for="checkbox-ativa" class="text-sm font-medium text-slate-700">Sala Ativa</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-3 rounded-b-xl">
+          <button
+            type="button"
+            (click)="fecharModal()"
+            [disabled]="isSubmitting"
+            class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
+          >
+            Cancelar
+          </button>
+          <button
+            id="btn-salvar-sala"
+            type="submit"
+            [disabled]="isSubmitting"
+            class="inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 transition-colors disabled:opacity-50"
+          >
+            <span *ngIf="isSubmitting" class="inline-block animate-spin mr-2 h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+            {{ isEditing ? 'Atualizar Sala' : 'Cadastrar Sala' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO DESATIVAÇÃO -->
+<div *ngIf="isDeleteModalOpen" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-delete-title" role="dialog" aria-modal="true">
+  <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
+    <div class="fixed inset-0 bg-slate-900/50 transition-opacity" (click)="fecharConfirmacaoDesativacao()"></div>
+
+    <div class="relative transform overflow-hidden rounded-xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-md p-6">
+      <h3 class="text-lg font-bold text-slate-900" id="modal-delete-title">
+        Confirmar Desativação Lógica
+      </h3>
+      <p class="mt-2 text-sm text-slate-600">
+        Tem certeza que deseja desativar a sala <strong class="text-slate-800">{{ salaToDelete?.nome }}</strong>?
+      </p>
+      <p class="mt-1 text-xs text-slate-500">
+        A sala não será apagada fisicamente. Todas as agendas e sessões vinculadas permanecerão intactas.
+      </p>
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          (click)="fecharConfirmacaoDesativacao()"
+          [disabled]="isDeleting"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+        <button
+          id="btn-confirmar-desativacao"
+          type="button"
+          (click)="confirmarDesativacao()"
+          [disabled]="isDeleting"
+          class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 transition-colors disabled:opacity-50"
+        >
+          <span *ngIf="isDeleting" class="inline-block animate-spin mr-2 h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+          Sim, Desativar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

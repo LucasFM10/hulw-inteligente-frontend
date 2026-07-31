@@ -36,6 +36,11 @@ export const routes: Routes = [
     component: AgendaDetail,
     canActivate: [adminAuthGuard],
   },
+  {
+    path: 'admin/salas-cirurgicas',
+    loadComponent: () => import('./admin-salas/salas-list/salas-list').then(m => m.SalasList),
+    canActivate: [adminAuthGuard],
+  },
 
   // Portal do paciente (link mágico via token JWT)
   { path: 'atualizar', component: PatientPortalComponent },

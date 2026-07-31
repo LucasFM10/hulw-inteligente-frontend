@@ -90,7 +90,7 @@ describe('AgendaDetail - Prontidão Operacional', () => {
 
     component.salvarProntidao();
 
-    expect(component.erroProntidaoModal).toContain('obrigatorio');
+    expect(component.erroProntidaoModal).toContain('obrigatório');
     expect(component.loadingProntidaoModal).toBe(false);
   });
 
