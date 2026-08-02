@@ -51,6 +51,11 @@ export const routes: Routes = [
     loadComponent: () => import('./admin-materiais/materiais-list/materiais-list').then(m => m.MateriaisList),
     canActivate: [adminAuthGuard],
   },
+  {
+    path: 'admin/opme',
+    loadComponent: () => import('./admin-opme/opme-list/opme-list').then(m => m.OPMEList),
+    canActivate: [adminAuthGuard],
+  },
 
   // Portal do paciente (link mágico via token JWT)
   { path: 'atualizar', component: PatientPortalComponent },
