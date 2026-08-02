@@ -7,10 +7,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { OPMEService } from '../opme.service';
 import { OPME, OPMECreate, OPMEUpdate } from '../opme';
 
+import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-opme-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, AdminSidebarComponent],
   templateUrl: './opme-list.html',
   styleUrl: './opme-list.css',
 })

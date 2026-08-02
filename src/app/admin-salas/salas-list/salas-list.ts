@@ -7,10 +7,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { SalasService } from '../salas.service';
 import { SalaCirurgica, SalaCirurgicaCreate, SalaCirurgicaUpdate } from '../sala';
 
+import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-salas-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, AdminSidebarComponent],
   templateUrl: './salas-list.html',
   styleUrl: './salas-list.css',
 })

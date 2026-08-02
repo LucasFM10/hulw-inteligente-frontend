@@ -4,10 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AgendaService, AgendaCirurgica } from '../agenda';
 
+import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-agenda-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, AdminSidebarComponent],
   templateUrl: './agenda-list.html'
 })
 export class AgendaList implements OnInit {

@@ -7,10 +7,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EquipamentosService } from '../equipamentos.service';
 import { Equipamento, EquipamentoCreate, EquipamentoUpdate } from '../equipamento';
 
+import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-equipamentos-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, AdminSidebarComponent],
   templateUrl: './equipamentos-list.html',
   styleUrl: './equipamentos-list.css',
 })

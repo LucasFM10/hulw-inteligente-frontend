@@ -47,10 +47,12 @@ export interface FilaAdminResumo {
 
 // ── Componente ────────────────────────────────────────────────────────────────
 
+import { AdminSidebarComponent } from '../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, AdminSidebarComponent],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })

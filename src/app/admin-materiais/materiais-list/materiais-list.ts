@@ -7,10 +7,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MateriaisService } from '../materiais.service';
 import { Material, MaterialCreate, MaterialUpdate } from '../material';
 
+import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-materiais-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, AdminSidebarComponent],
   templateUrl: './materiais-list.html',
   styleUrl: './materiais-list.css',
 })

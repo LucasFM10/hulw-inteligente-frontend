@@ -7,10 +7,12 @@ import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-
 import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate } from '../agenda';
 
 
+import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+
 @Component({
   selector: 'app-agenda-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgxMaterialTimepickerModule, DragDropModule],
+  imports: [CommonModule, FormsModule, RouterModule, NgxMaterialTimepickerModule, DragDropModule, AdminSidebarComponent],
   templateUrl: './agenda-detail.html'
 })
 export class AgendaDetail implements OnInit {
