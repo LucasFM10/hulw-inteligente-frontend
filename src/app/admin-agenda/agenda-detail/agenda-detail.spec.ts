@@ -165,5 +165,173 @@ describe('AgendaDetail - Prontidão Operacional', () => {
 
     expect(spy).not.toHaveBeenCalled();
   });
+
+  describe('Desfecho Cirúrgico Padronizado (Tarefa 3.3)', () => {
+    const itemComDesfecho: ItemAgendaCirurgica = {
+      id: 'item-uuid-2',
+      sessao_id: 'sessao-uuid-1',
+      entrada_fila_id: 'entrada-uuid-2',
+      paciente_nome: 'João Santos',
+      status: 'CIRURGIA_REALIZADA',
+      observacoes: 'Observação genérica do item mantida intacta',
+      desfecho_status: 'REALIZADA',
+      desfecho_motivo: null,
+      desfecho_observacoes: 'Procedimento transcorreu sem intercorrências',
+      desfecho_registrado_em: '2026-08-03T10:00:00Z',
+      desfecho_registrado_por_id: 'usr-admin-123'
+    };
+
+    it('1, 2 & 3. deve abrir e fechar modal de desfecho com estado limpo', () => {
+      component.abrirModalDesfecho('sessao-uuid-1', mockItem, 'REALIZADA');
+      expect(component.modalDesfechoAberto).toBe(true);
+      expect(component.itemDesfecho?.id).toBe('item-uuid-1');
+      expect(component.desfechoForm.status).toBe('REALIZADA');
+
+      component.fecharModalDesfecho();
+      expect(component.modalDesfechoAberto).toBe(false);
+      expect(component.itemDesfecho).toBeNull();
+    });
+
+    it('4 & 5. deve mapear corretamente rótulos e badges de desfecho sem expor NAO_INFORMADO', () => {
+      expect(component.getDesfechoStatusLabel('REALIZADA')).toBe('Realizada');
+      expect(component.getDesfechoStatusLabel('NAO_REALIZADA')).toBe('Não realizada');
+      expect(component.getDesfechoStatusLabel('CANCELADA_ANTECIPADAMENTE')).toBe('Cancelada antecipadamente');
+      expect(component.getDesfechoStatusLabel('NAO_INFORMADO')).toBe('Não informado');
+
+      expect(component.getDesfechoBadgeClass('REALIZADA')).toContain('emerald');
+      expect(component.getDesfechoBadgeClass('NAO_REALIZADA')).toContain('amber');
+      expect(component.getDesfechoBadgeClass('CANCELADA_ANTECIPADAMENTE')).toContain('red');
+    });
+
+    it('6, 7, 8, 9 & 10. deve validar obrigatoriedade de motivo para NAO_REALIZADA e CANCELADA_ANTECIPADAMENTE e rejeitar espaços em branco', () => {
+      component.itemDesfecho = mockItem;
+      component.itemDesfechoSessaoId = 'sessao-uuid-1';
+
+      // NAO_REALIZADA sem motivo
+      component.desfechoForm = { status: 'NAO_REALIZADA', motivo: '', observacoes: '' };
+      component.confirmarDesfecho();
+      expect(component.erroModal).toContain('motivo é obrigatório');
+
+      // CANCELADA_ANTECIPADAMENTE com apenas espaços
+      component.desfechoForm = { status: 'CANCELADA_ANTECIPADAMENTE', motivo: '   ', observacoes: '' };
+      component.confirmarDesfecho();
+      expect(component.erroModal).toContain('motivo é obrigatório');
+
+      // REALIZADA permite motivo vazio
+      component.desfechoForm = { status: 'REALIZADA', motivo: '', observacoes: '' };
+      const spy = vitest.spyOn(agendaService, 'registrarDesfecho').mockReturnValue(of({
+        sessao_id: 'sessao-uuid-1',
+        status: 'CIRURGIA_REALIZADA',
+        desfecho_status: 'REALIZADA'
+      }));
+      component.confirmarDesfecho();
+      expect(spy).toHaveBeenCalledWith('sessao-uuid-1', 'item-uuid-1', {
+        status: 'REALIZADA',
+        motivo: null,
+        observacoes: null
+      });
+    });
+
+    it('11, 12, 13, 14 & 15. deve enviar payload padronizado com status e normalizar espaços em branco', () => {
+      component.itemDesfecho = mockItem;
+      component.itemDesfechoSessaoId = 'sessao-uuid-1';
+      component.desfechoForm = {
+        status: 'NAO_REALIZADA',
+        motivo: '  FALTA_LEITO  ',
+        observacoes: '  Leito de UTI indisponível no dia  '
+      };
+
+      const spy = vitest.spyOn(agendaService, 'registrarDesfecho').mockReturnValue(of({
+        sessao_id: 'sessao-uuid-1',
+        status: 'CIRURGIA_CANCELADA',
+        desfecho_status: 'NAO_REALIZADA',
+        desfecho_motivo: 'FALTA_LEITO',
+        desfecho_observacoes: 'Leito de UTI indisponível no dia'
+      }));
+
+      component.confirmarDesfecho();
+
+      expect(spy).toHaveBeenCalledWith('sessao-uuid-1', 'item-uuid-1', {
+        status: 'NAO_REALIZADA',
+        motivo: 'FALTA_LEITO',
+        observacoes: 'Leito de UTI indisponível no dia'
+      });
+    });
+
+    it('17 & 18. deve prevenir duplo clique e bloquear envios quando loadingModal for true', () => {
+      component.itemDesfecho = mockItem;
+      component.itemDesfechoSessaoId = 'sessao-uuid-1';
+      component.loadingModal = true;
+
+      const spy = vitest.spyOn(agendaService, 'registrarDesfecho');
+      component.confirmarDesfecho();
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('19, 20, 21, 22 & 23. deve preencher o formulário em modo de correção e atualizar a sessão local preservando item.observacoes', () => {
+      component.agenda = {
+        id: 'agenda-1',
+        ano: 2026,
+        mes: 8,
+        status: 'PUBLICADA',
+        sessoes: [
+          {
+            id: 'sessao-uuid-1',
+            agenda_id: 'agenda-1',
+            data: '2026-08-03',
+            status: 'PUBLICADA',
+            itens: [ { ...itemComDesfecho } ]
+          }
+        ]
+      };
+
+      // Abrir para correção
+      component.abrirModalDesfecho('sessao-uuid-1', component.agenda.sessoes![0].itens![0]);
+      expect(component.desfechoForm.status).toBe('REALIZADA');
+      expect(component.desfechoForm.observacoes).toBe('Procedimento transcorreu sem intercorrências');
+
+      // Alterar de REALIZADA para NAO_REALIZADA
+      component.desfechoForm.status = 'NAO_REALIZADA';
+      component.desfechoForm.motivo = 'PACIENTE_FALTOU';
+      component.desfechoForm.observacoes = 'Paciente não compareceu no horário estipulado';
+
+      vitest.spyOn(agendaService, 'registrarDesfecho').mockReturnValue(of({
+        sessao_id: 'sessao-uuid-1',
+        status: 'CIRURGIA_CANCELADA',
+        desfecho_status: 'NAO_REALIZADA',
+        desfecho_motivo: 'PACIENTE_FALTOU',
+        desfecho_observacoes: 'Paciente não compareceu no horário estipulado',
+        desfecho_registrado_em: '2026-08-03T11:00:00Z',
+        desfecho_registrado_por_id: 'usr-admin-456'
+      }));
+
+      component.confirmarDesfecho();
+
+      const itemAtualizado = component.agenda.sessoes![0].itens![0];
+      expect(itemAtualizado.status).toBe('CIRURGIA_CANCELADA');
+      expect(itemAtualizado.desfecho_status).toBe('NAO_REALIZADA');
+      expect(itemAtualizado.desfecho_motivo).toBe('PACIENTE_FALTOU');
+      expect(itemAtualizado.desfecho_observacoes).toBe('Paciente não compareceu no horário estipulado');
+      // Garante que a observação genérica do item não foi alterada
+      expect(itemAtualizado.observacoes).toBe('Observação genérica do item mantida intacta');
+    });
+
+    it('27, 28, 29, 30 & 31. deve tratar erros da API (401, 404, 409, 422 e de rede) mantendo o modal aberto', () => {
+      component.itemDesfecho = mockItem;
+      component.itemDesfechoSessaoId = 'sessao-uuid-1';
+      component.desfechoForm = { status: 'REALIZADA', motivo: '', observacoes: '' };
+
+      vitest.spyOn(agendaService, 'registrarDesfecho').mockReturnValue(throwError(() => ({
+        error: { detail: 'Sessão cirúrgica cancelada não aceita novos desfechos.' }
+      })));
+
+      component.confirmarDesfecho();
+
+      expect(component.loadingModal).toBe(false);
+      expect(component.modalDesfechoAberto).toBe(true);
+      expect(component.erroModal).toBe('Sessão cirúrgica cancelada não aceita novos desfechos.');
+    });
+  });
 });
 

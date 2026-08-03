@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate } from '../agenda';
+import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate, StatusDesfechoCirurgico, RegistrarDesfechoRequest, DesfechoCirurgicoResponse } from '../agenda';
 
 
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
@@ -83,12 +83,16 @@ export class AgendaDetail implements OnInit {
   itemSubstituicao: ItemAgendaCirurgica | null = null;
   itemSubstituicaoSessaoId = '';
 
-  // Modais de Desfecho (Fase 6)
+  // Modais de Desfecho (Fase 6 / Épico 3)
   modalDesfechoAberto = false;
   itemDesfecho: ItemAgendaCirurgica | null = null;
   itemDesfechoSessaoId = '';
-  desfechoForm = {
-    realizada: true,
+  desfechoForm: {
+    status: StatusDesfechoCirurgico;
+    motivo: string;
+    observacoes: string;
+  } = {
+    status: 'REALIZADA',
     motivo: '',
     observacoes: ''
   };
@@ -106,7 +110,8 @@ export class AgendaDetail implements OnInit {
     'OUTRO'
   ];
 
-  getMotivoLabel(motivo: string): string {
+  getMotivoLabel(motivo?: string | null): string {
+    if (!motivo) return '';
     const map: Record<string, string> = {
       PACIENTE_FALTOU: 'Paciente Faltou',
       PACIENTE_RECUSOU_NO_DIA: 'Paciente Recusou no Dia',
@@ -121,6 +126,30 @@ export class AgendaDetail implements OnInit {
       OUTRO: 'Outro'
     };
     return map[motivo] || motivo;
+  }
+
+  getDesfechoStatusLabel(status?: string | null): string {
+    if (!status || status === 'NAO_INFORMADO') return 'Não informado';
+    const map: Record<string, string> = {
+      REALIZADA: 'Realizada',
+      NAO_REALIZADA: 'Não realizada',
+      CANCELADA_ANTECIPADAMENTE: 'Cancelada antecipadamente'
+    };
+    return map[status] || status;
+  }
+
+  getDesfechoBadgeClass(status?: string | null): string {
+    if (!status || status === 'NAO_INFORMADO') return 'bg-slate-100 text-slate-600 border-slate-200';
+    switch (status) {
+      case 'REALIZADA':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      case 'NAO_REALIZADA':
+        return 'bg-amber-100 text-amber-800 border-amber-300';
+      case 'CANCELADA_ANTECIPADAMENTE':
+        return 'bg-red-100 text-red-800 border-red-300';
+      default:
+        return 'bg-slate-100 text-slate-600 border-slate-200';
+    }
   }
 
   // --- Modal Prontidão Operacional ---
@@ -800,23 +829,39 @@ export class AgendaDetail implements OnInit {
     this.router.navigate(['/admin/agenda']);
   }
 
-  abrirModalDesfecho(sessaoId: string, item: ItemAgendaCirurgica, realizada: boolean) {
+  abrirModalDesfecho(sessaoId: string, item: ItemAgendaCirurgica, statusInicial?: StatusDesfechoCirurgico) {
     const sessao = this.agenda?.sessoes?.find(s => s.id === sessaoId);
     if (sessao?.status === 'CANCELADA') {
-      alert('Não é possível registrar desfecho em sessões Canceladas.');
+      alert('Não é possível registrar ou corrigir desfecho em sessões Canceladas.');
       return;
     }
     if (this.agenda?.status === 'CANCELADA') {
-      alert('Não é possível registrar desfecho em agendas Canceladas.');
+      alert('Não é possível registrar ou corrigir desfecho em agendas Canceladas.');
       return;
     }
+
     this.itemDesfecho = item;
     this.itemDesfechoSessaoId = sessaoId;
-    this.desfechoForm = {
-      realizada: realizada,
-      motivo: '',
-      observacoes: ''
-    };
+
+    // Se o item já possui desfecho registrado (modo de correção)
+    if (item.desfecho_status && item.desfecho_status !== 'NAO_INFORMADO') {
+      this.desfechoForm = {
+        status: item.desfecho_status,
+        motivo: item.desfecho_motivo || '',
+        observacoes: item.desfecho_observacoes || ''
+      };
+    } else {
+      let st: StatusDesfechoCirurgico = 'REALIZADA';
+      if (statusInicial && statusInicial !== 'NAO_INFORMADO') {
+        st = statusInicial;
+      }
+      this.desfechoForm = {
+        status: st,
+        motivo: '',
+        observacoes: ''
+      };
+    }
+
     this.erroModal = '';
     this.modalDesfechoAberto = true;
   }
@@ -882,30 +927,55 @@ export class AgendaDetail implements OnInit {
 
   confirmarDesfecho() {
     if (!this.itemDesfecho || !this.itemDesfechoSessaoId) return;
-    if (!this.desfechoForm.realizada && !this.desfechoForm.motivo) {
-      alert('Por favor, selecione um motivo para a não realização.');
+    if (this.loadingModal) return;
+
+    const statusSel = this.desfechoForm.status;
+    const motivoTrim = this.desfechoForm.motivo ? this.desfechoForm.motivo.trim() : '';
+    const obsTrim = this.desfechoForm.observacoes ? this.desfechoForm.observacoes.trim() : '';
+
+    if (!statusSel || statusSel === 'NAO_INFORMADO') {
+      this.erroModal = 'Selecione uma situação válida para o desfecho.';
       return;
     }
-    
+
+    if ((statusSel === 'NAO_REALIZADA' || statusSel === 'CANCELADA_ANTECIPADAMENTE') && !motivoTrim) {
+      this.erroModal = 'O motivo é obrigatório para cirurgias não realizadas ou canceladas antecipadamente.';
+      return;
+    }
+
+    const payload: RegistrarDesfechoRequest = {
+      status: statusSel as Exclude<StatusDesfechoCirurgico, 'NAO_INFORMADO'>,
+      motivo: statusSel === 'REALIZADA' ? (motivoTrim || null) : motivoTrim,
+      observacoes: obsTrim || null
+    };
+
     this.loadingModal = true;
+    this.erroModal = '';
+
     this.agendaService.registrarDesfecho(
       this.itemDesfechoSessaoId,
       this.itemDesfecho.id,
-      {
-        realizada: this.desfechoForm.realizada,
-        motivo: this.desfechoForm.realizada ? undefined : this.desfechoForm.motivo,
-        observacoes: this.desfechoForm.observacoes || undefined
-      }
+      payload
     ).subscribe({
-      next: (itemAtualizado) => {
+      next: (res: DesfechoCirurgicoResponse) => {
         const sessao = this.agenda?.sessoes?.find(s => s.id === this.itemDesfechoSessaoId);
         if (sessao && sessao.itens) {
-          const index = sessao.itens.findIndex(i => i.id === itemAtualizado.id);
+          const index = sessao.itens.findIndex(i => i.id === this.itemDesfecho?.id);
           if (index !== -1) {
-            sessao.itens[index] = itemAtualizado;
+            const itemOriginal = sessao.itens[index];
+            sessao.itens[index] = {
+              ...itemOriginal,
+              status: res.status,
+              motivo_cancelamento: res.motivo_cancelamento || undefined,
+              desfecho_status: res.desfecho_status,
+              desfecho_motivo: res.desfecho_motivo,
+              desfecho_observacoes: res.desfecho_observacoes,
+              desfecho_registrado_em: res.desfecho_registrado_em,
+              desfecho_registrado_por_id: res.desfecho_registrado_por_id
+            };
           }
         }
-        
+
         this.carregarElegiveis();
         this.fecharModalDesfecho();
         this.sucesso = 'Desfecho cirúrgico registrado com sucesso!';

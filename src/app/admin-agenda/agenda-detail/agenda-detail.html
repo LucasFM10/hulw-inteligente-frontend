@@ -186,11 +186,14 @@
                   <button *ngIf="agenda?.status === 'RASCUNHO' && (item.status === 'RASCUNHO_AGENDA' || item.status === 'PRE_AGENDADO') && sessao.status === 'RASCUNHO'" (click)="enviarLinkConfirmacao(sessao.id, item)" class="text-indigo-500 hover:text-indigo-700 transition-colors" title="Enviar Link de Confirmação">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                   </button>
-                  <button *ngIf="agenda?.status !== 'CANCELADA' && sessao.status !== 'CANCELADA' && item.status === 'CIRURGIA_AGENDADA'" (click)="abrirModalDesfecho(sessao.id, item, true)" class="text-green-600 hover:text-green-800 transition-colors" title="Marcar como Realizada">
+                  <button *ngIf="agenda?.status !== 'CANCELADA' && sessao.status !== 'CANCELADA' && item.status === 'CIRURGIA_AGENDADA' && (!item.desfecho_status || item.desfecho_status === 'NAO_INFORMADO')" (click)="abrirModalDesfecho(sessao.id, item, 'REALIZADA')" class="text-green-600 hover:text-green-800 transition-colors" title="Registrar Cirurgia Realizada">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                   </button>
-                  <button *ngIf="agenda?.status !== 'CANCELADA' && sessao.status !== 'CANCELADA' && item.status === 'CIRURGIA_AGENDADA'" (click)="abrirModalDesfecho(sessao.id, item, false)" class="text-red-500 hover:text-red-700 transition-colors" title="Não Realizada / Cancelar no Dia">
+                  <button *ngIf="agenda?.status !== 'CANCELADA' && sessao.status !== 'CANCELADA' && item.status === 'CIRURGIA_AGENDADA' && (!item.desfecho_status || item.desfecho_status === 'NAO_INFORMADO')" (click)="abrirModalDesfecho(sessao.id, item, 'NAO_REALIZADA')" class="text-red-500 hover:text-red-700 transition-colors" title="Registrar Cirurgia Não Realizada">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                  <button *ngIf="agenda?.status !== 'CANCELADA' && sessao.status !== 'CANCELADA' && item.desfecho_status && item.desfecho_status !== 'NAO_INFORMADO'" (click)="abrirModalDesfecho(sessao.id, item)" class="text-sky-600 hover:text-sky-800 transition-colors" title="Corrigir Desfecho Cirúrgico">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                   </button>
                   <button *ngIf="agenda?.status === 'RASCUNHO' && sessao.status === 'RASCUNHO'" (click)="removerItem(sessao.id, item)" class="text-slate-400 hover:text-red-600 transition-colors" title="Remover Item">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -231,6 +234,29 @@
               
               <div *ngIf="item.observacoes" class="mt-2 text-xs text-slate-500 bg-slate-100 p-2 rounded italic">
                 {{ item.observacoes }}
+              </div>
+
+              <!-- Exibição do Desfecho Cirúrgico Padronizado -->
+              <div *ngIf="item.desfecho_status && item.desfecho_status !== 'NAO_INFORMADO'" class="mt-2 text-xs p-2.5 rounded-md border flex flex-col gap-1" [ngClass]="getDesfechoBadgeClass(item.desfecho_status)">
+                <div class="flex items-center justify-between font-semibold">
+                  <span class="flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Desfecho: {{ getDesfechoStatusLabel(item.desfecho_status) }}
+                  </span>
+                  <button *ngIf="agenda?.status !== 'CANCELADA' && sessao.status !== 'CANCELADA'" (click)="abrirModalDesfecho(sessao.id, item)" class="text-slate-600 hover:text-slate-900 underline text-[11px] font-medium" title="Corrigir desfecho cirúrgico">
+                    Corrigir desfecho
+                  </button>
+                </div>
+                <div *ngIf="item.desfecho_motivo" class="text-slate-700">
+                  <strong>Motivo:</strong> {{ getMotivoLabel(item.desfecho_motivo) }}
+                </div>
+                <div *ngIf="item.desfecho_observacoes" class="text-slate-600 italic">
+                  <strong>Obs:</strong> {{ item.desfecho_observacoes }}
+                </div>
+                <div *ngIf="item.desfecho_registrado_em || item.desfecho_registrado_por_id" class="text-[10px] text-slate-500 border-t border-slate-200/60 pt-1 mt-0.5 flex flex-wrap gap-2">
+                  <span *ngIf="item.desfecho_registrado_em">Registrado em: {{ item.desfecho_registrado_em | date:'dd/MM/yyyy HH:mm' }}</span>
+                  <span *ngIf="item.desfecho_registrado_por_id">Responsável: {{ item.desfecho_registrado_por_id }}</span>
+                </div>
               </div>
 
               <div *ngIf="item.prontidao_status === 'IMPEDIMENTO' || (item.prontidao_observacoes && item.prontidao_status !== 'NAO_AVALIADO')" class="mt-2 text-xs bg-rose-50/70 border border-rose-100 text-rose-900 p-2 rounded-md flex flex-col gap-0.5">
@@ -446,14 +472,14 @@
   </div>
 </div>
 
-<!-- Modal Registrar Desfecho (Fase 6) -->
+<!-- Modal Registrar / Corrigir Desfecho (Fase 6 / Épico 3) -->
 <div *ngIf="modalDesfechoAberto" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-slate-900/50 backdrop-blur-sm p-4">
   <div class="relative w-full max-w-lg rounded-xl bg-white shadow-2xl ring-1 ring-slate-200">
     <!-- Header -->
     <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50 rounded-t-xl">
       <div>
         <h3 class="text-lg font-semibold text-slate-900">
-          {{ desfechoForm.realizada ? 'Confirmar Cirurgia Realizada' : 'Registrar Cirurgia Não Realizada' }}
+          {{ (itemDesfecho?.desfecho_status && itemDesfecho?.desfecho_status !== 'NAO_INFORMADO') ? 'Corrigir desfecho cirúrgico' : 'Registrar desfecho cirúrgico' }}
         </h3>
         <p class="text-sm text-slate-500">{{ itemDesfecho?.paciente_nome }}</p>
       </div>
@@ -466,22 +492,37 @@
     <div class="p-6 space-y-4">
       <div *ngIf="erroModal" class="p-3 bg-red-50 text-red-700 text-sm rounded border border-red-200">{{ erroModal }}</div>
       
+      <!-- Informações de Auditoria Atual quando em Modo de Correção -->
+      <div *ngIf="itemDesfecho?.desfecho_status && itemDesfecho?.desfecho_status !== 'NAO_INFORMADO'" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded p-3 space-y-1">
+        <div class="font-semibold text-slate-800">Desfecho Atual Registrado:</div>
+        <div>Situação: <span class="font-medium">{{ getDesfechoStatusLabel(itemDesfecho?.desfecho_status) }}</span></div>
+        <div *ngIf="itemDesfecho?.desfecho_motivo">Motivo: <span class="font-medium">{{ getMotivoLabel(itemDesfecho?.desfecho_motivo) }}</span></div>
+        <div *ngIf="itemDesfecho?.desfecho_registrado_em">Registrado em: {{ itemDesfecho?.desfecho_registrado_em | date:'dd/MM/yyyy HH:mm' }}</div>
+        <div *ngIf="itemDesfecho?.desfecho_registrado_por_id">Responsável: {{ itemDesfecho?.desfecho_registrado_por_id }}</div>
+      </div>
+
+      <!-- Situação do Desfecho -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Situação do Desfecho *</label>
+        <select [(ngModel)]="desfechoForm.status" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <option value="REALIZADA">Cirurgia realizada</option>
+          <option value="NAO_REALIZADA">Cirurgia não realizada</option>
+          <option value="CANCELADA_ANTECIPADAMENTE">Cancelada antecipadamente</option>
+        </select>
+      </div>
+
       <!-- Se Realizada -->
-      <div *ngIf="desfechoForm.realizada" class="space-y-3">
+      <div *ngIf="desfechoForm.status === 'REALIZADA'" class="space-y-3">
         <p class="text-sm text-slate-600">
           Você está confirmando que a cirurgia do(a) paciente <span class="font-semibold text-slate-900">{{ itemDesfecho?.paciente_nome }}</span> foi realizada com sucesso.
         </p>
-        <p class="text-xs text-slate-500 bg-amber-50 border border-amber-200 rounded p-3">
-          ⚠️ Esta ação desativará o paciente da fila cirúrgica com motivo de saída "Sucesso".
+        <p class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded p-3">
+          ✓ Esta ação inativará o paciente da fila cirúrgica com motivo de saída "Sucesso".
         </p>
       </div>
       
-      <!-- Se Não Realizada / Cancelada -->
-      <div *ngIf="!desfechoForm.realizada" class="space-y-4">
-        <p class="text-sm text-slate-600">
-          Selecione o motivo controlado pelo qual a cirurgia do(a) paciente <span class="font-semibold text-slate-900">{{ itemDesfecho?.paciente_nome }}</span> não foi realizada:
-        </p>
-        
+      <!-- Se Não Realizada ou Cancelada Antecipadamente -->
+      <div *ngIf="desfechoForm.status !== 'REALIZADA'" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Motivo *</label>
           <select [(ngModel)]="desfechoForm.motivo" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -493,14 +534,14 @@
         <p *ngIf="desfechoForm.motivo === 'PACIENTE_RECUSOU_NO_DIA'" class="text-xs text-red-600 bg-red-50 border border-red-100 rounded p-2">
           Aviso: Recusa no dia inativa o paciente na fila cirúrgica definitivamente (Autoexclusão).
         </p>
-        <p *ngIf="desfechoForm.motivo && desfechoForm.motivo !== 'PACIENTE_RECUSOU_NO_DIA'" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded p-2">
+        <p *ngIf="desfechoForm.motivo && desfechoForm.motivo !== 'PACIENTE_RECUSOU_NO_DIA'" class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded p-2">
           Info: Este motivo manterá o paciente ativo na fila cirúrgica para reintegração.
         </p>
       </div>
       
-      <!-- Observações adicionais em ambos os casos -->
+      <!-- Observações adicionais -->
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Observações {{ desfechoForm.realizada ? '(Opcional)' : '' }}</label>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Observações (Opcional)</label>
         <textarea [(ngModel)]="desfechoForm.observacoes" placeholder="Ex: detalhes adicionais sobre o desfecho..." rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
       </div>
     </div>
@@ -508,8 +549,8 @@
     <!-- Footer -->
     <div class="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 rounded-b-xl">
       <button (click)="fecharModalDesfecho()" class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-800 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50">Cancelar</button>
-      <button (click)="confirmarDesfecho()" [disabled]="loadingModal || (!desfechoForm.realizada && !desfechoForm.motivo)" class="px-4 py-2 text-sm font-medium text-white border border-transparent rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 transition-colors" [ngClass]="desfechoForm.realizada ? 'bg-green-600 hover:bg-green-700 focus:ring-green-500' : 'bg-red-600 hover:bg-red-700 focus:ring-red-500'">
-        {{ loadingModal ? 'Processando...' : 'Confirmar Desfecho' }}
+      <button (click)="confirmarDesfecho()" [disabled]="loadingModal || (!desfechoForm.status || (desfechoForm.status !== 'REALIZADA' && !desfechoForm.motivo.trim()))" class="px-4 py-2 text-sm font-medium text-white border border-transparent rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 transition-colors bg-sky-600 hover:bg-sky-700 focus:ring-sky-500">
+        {{ loadingModal ? 'Salvando...' : 'Confirmar Desfecho' }}
       </button>
     </div>
   </div>

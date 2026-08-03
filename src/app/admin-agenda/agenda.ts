@@ -68,6 +68,38 @@ export type CategoriaImpedimentoProntidao =
   | 'OPME'
   | 'OUTRO';
 
+export type StatusDesfechoCirurgico =
+  | 'NAO_INFORMADO'
+  | 'REALIZADA'
+  | 'NAO_REALIZADA'
+  | 'CANCELADA_ANTECIPADAMENTE';
+
+export interface RegistrarDesfechoRequest {
+  status: Exclude<StatusDesfechoCirurgico, 'NAO_INFORMADO'>;
+  motivo?: string | null;
+  observacoes?: string | null;
+}
+
+export interface DesfechoCirurgicoResponse {
+  id?: string;
+  item_agenda_id?: string;
+  sessao_id: string;
+  status: string;
+  motivo_cancelamento?: string | null;
+  observacoes?: string | null;
+  desfecho_status: StatusDesfechoCirurgico;
+  desfecho_motivo?: string | null;
+  desfecho_observacoes?: string | null;
+  desfecho_registrado_em?: string | null;
+  desfecho_registrado_por_id?: string | null;
+  paciente_nome?: string;
+  procedimento?: string;
+  medico_nome?: string;
+  sala_nome?: string;
+  prioridade?: string;
+  medida_judicial?: boolean;
+}
+
 export interface ProntidaoOperacionalUpdate {
   prontidao_status: StatusProntidaoOperacional;
   prontidao_categoria_impedimento?: CategoriaImpedimentoProntidao | null;
@@ -109,6 +141,12 @@ export interface ItemAgendaCirurgica {
   prontidao_observacoes?: string | null;
   prontidao_avaliado_em?: string | null;
   prontidao_avaliado_por_id?: string | null;
+  // Campos de Desfecho Cirúrgico Simplificado (Épico 3)
+  desfecho_status?: StatusDesfechoCirurgico;
+  desfecho_motivo?: string | null;
+  desfecho_observacoes?: string | null;
+  desfecho_registrado_em?: string | null;
+  desfecho_registrado_por_id?: string | null;
 }
 
 
@@ -236,9 +274,9 @@ export class AgendaService {
     return this.http.post<{mensagem: string, link: string}>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/enviar-confirmacao`, {});
   }
 
-  // --- Fase 6: Desfecho ---
-  registrarDesfecho(sessaoId: string, itemId: string, payload: { realizada: boolean, motivo?: string, observacoes?: string }): Observable<ItemAgendaCirurgica> {
-    return this.http.post<ItemAgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/desfecho`, payload);
+  // --- Fase 6 / Épico 3: Desfecho Cirúrgico Padronizado ---
+  registrarDesfecho(sessaoId: string, itemId: string, payload: RegistrarDesfechoRequest): Observable<DesfechoCirurgicoResponse> {
+    return this.http.post<DesfechoCirurgicoResponse>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/desfecho`, payload);
   }
 
   // --- Prontidão Operacional ---
