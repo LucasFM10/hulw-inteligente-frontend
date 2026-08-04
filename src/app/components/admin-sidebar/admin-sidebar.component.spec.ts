@@ -22,6 +22,7 @@ describe('AdminSidebarComponent', () => {
         provideRouter([
           { path: 'admin', component: AdminSidebarComponent },
           { path: 'admin/agenda', component: AdminSidebarComponent },
+          { path: 'admin/programacao/mapa/diario', component: AdminSidebarComponent },
           { path: 'admin/otimizacao/gerar', component: AdminSidebarComponent },
           { path: 'admin/salas-cirurgicas', component: AdminSidebarComponent },
           { path: 'admin/equipamentos', component: AdminSidebarComponent },
@@ -38,17 +39,18 @@ describe('AdminSidebarComponent', () => {
     fixture.detectChanges();
   });
 
-  it('1 & 9. deve criar o componente standalone e renderizar 7 itens de navegação', () => {
+  it('1 & 9. deve criar o componente standalone e renderizar 8 itens de navegação', () => {
     expect(component).toBeTruthy();
     const links = fixture.debugElement.queryAll(By.css('nav a'));
-    expect(links.length).toBe(7);
+    expect(links.length).toBe(8);
   });
 
-  it('2 & 3. os sete links devem apontar para as rotas corretas na ordem exata', () => {
+  it('2 & 3. os oito links devem apontar para as rotas corretas na ordem exata', () => {
     const links = fixture.debugElement.queryAll(By.css('nav a'));
     const rotasEsperadas = [
       '/admin',
       '/admin/agenda',
+      '/admin/programacao/mapa/diario',
       '/admin/otimizacao/gerar',
       '/admin/salas-cirurgicas',
       '/admin/equipamentos',
@@ -58,6 +60,7 @@ describe('AdminSidebarComponent', () => {
     const textosEsperados = [
       'Dashboard',
       'Agenda Cirúrgica',
+      'Mapa Cirurgico',
       'Otimizacao',
       'Salas Cirúrgicas',
       'Equipamentos',
