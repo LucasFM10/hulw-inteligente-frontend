@@ -244,6 +244,8 @@ O paciente recebe um link com token JWT na querystring (`?token=...`). O token �
 | `/admin/fila`               | (redirect → `/admin`)       | —               | Alias para o dashboard                       |
 | `/admin/agenda`             | `AgendaList`                | `adminAuthGuard`| Listagem de agendas cirúrgicas               |
 | `/admin/agenda/:id`         | `AgendaDetail`              | `adminAuthGuard`| Detalhe da agenda (sessões + itens)          |
+| `/admin/programacao/mapa/diario` | `MapaCirurgicoPage`    | `adminAuthGuard`| Mapa cirurgico oficial por dia                 |
+| `/admin/programacao/mapa/semanal` | `MapaCirurgicoPage`   | `adminAuthGuard`| Mapa cirurgico oficial por semana              |
 | `/atualizar`                | `PatientPortalComponent`    | —               | Portal do paciente (link mágico)             |
 | `/confirmar-cirurgia`       | `ConfirmarCirurgiaComponent`| —               | Confirmação de cirurgia (lazy loaded)        |
 | `/docs-projeto`             | `DocsProjeto`               | —               | Documentação técnica (lazy loaded)           |
@@ -281,6 +283,7 @@ export const CONFIG = {
 |------------------|---------------------|------------------------------------------------------------|
 | `FilaService`    | `fila.service.ts`   | CRUD da fila, busca ativa, resumo, histórico              |
 | `AgendaService`  | `agenda.ts`         | CRUD de agendas, sessões, itens, elegíveis, substituição  |
+| `MapaCirurgicoService` | `admin-mapa-cirurgico/mapa-cirurgico.service.ts` | Consultas, explicacoes, Bate Mapa e exportacoes PDF/XLSX |
 | `AdminAuthService`| `admin-auth.service.ts` | Login e gestão de sessão administrativa              |
 
 ---
