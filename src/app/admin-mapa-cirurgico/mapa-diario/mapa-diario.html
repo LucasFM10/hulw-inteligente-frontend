@@ -1,0 +1,61 @@
+<section aria-labelledby="titulo-dia">
+  <div class="border-b border-slate-200 bg-slate-100 px-5 py-3">
+    <h2 id="titulo-dia" class="text-base font-semibold text-slate-900">{{ dia.dia_semana | titlecase }}, {{ dia.data | date:'dd/MM/yyyy':'UTC' }}</h2>
+    <p class="text-sm text-slate-600">{{ dia.total_itens }} cirurgia(s)</p>
+  </div>
+
+  <div *ngIf="!dia.possui_programacao" class="px-5 py-14 text-center text-sm text-slate-500">
+    Nao ha programacao oficial para este dia e filtros.
+  </div>
+
+  <ng-container *ngFor="let area of dia.areas">
+    <div class="border-b border-slate-200 bg-white px-5 py-2">
+      <h3 class="text-sm font-bold text-slate-800">{{ area.nome }}</h3>
+    </div>
+    <ng-container *ngFor="let sala of area.salas">
+      <div class="overflow-x-auto border-b border-slate-200">
+        <table class="min-w-full table-fixed text-left text-sm">
+          <caption class="bg-slate-50 px-5 py-2 text-left font-semibold text-slate-700">
+            {{ sala.codigo || sala.nome }} <span *ngIf="sala.codigo" class="font-normal text-slate-500">{{ sala.nome }}</span>
+            <span *ngIf="sala.ativa === false" class="ml-2 text-xs text-amber-700">Sala historicamente inativa</span>
+          </caption>
+          <thead class="bg-white text-xs uppercase text-slate-500">
+            <tr>
+              <th scope="col" class="w-24 px-4 py-2">Horario</th>
+              <th scope="col" class="w-24 px-4 py-2">Turno</th>
+              <th scope="col" class="w-36 px-4 py-2">Demanda</th>
+              <th scope="col" class="px-4 py-2">Procedimento</th>
+              <th scope="col" class="w-48 px-4 py-2">Cirurgiao</th>
+              <th scope="col" class="w-36 px-4 py-2">Prontidao</th>
+              <th scope="col" class="w-24 px-4 py-2 print:hidden"><span class="sr-only">Acoes</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            <ng-container *ngFor="let sessao of sala.sessoes">
+              <tr *ngFor="let item of sessao.itens" class="align-top hover:bg-slate-50">
+                <td class="px-4 py-3 font-mono font-semibold text-slate-900">{{ horario(item) }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ item.turno }}</td>
+                <td class="px-4 py-3">
+                  <div class="font-mono text-xs text-slate-800">{{ item.demanda_rotulo }}</div>
+                  <div class="mt-1 text-xs text-slate-500">{{ item.prioridade }}<span *ngIf="item.medida_judicial"> · Judicial</span></div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="font-medium text-slate-900">{{ item.procedimento }}</div>
+                  <div class="mt-1 text-xs text-slate-500">{{ item.especialidade }} · {{ item.duracao_minutos || 0 }} min</div>
+                  <div *ngIf="item.alertas.length" class="mt-1 text-xs font-medium text-amber-700">{{ item.alertas.length }} alerta(s)</div>
+                </td>
+                <td class="px-4 py-3 text-slate-700">{{ item.cirurgiao }}</td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset" [ngClass]="prontidaoClasse(item.prontidao)">{{ item.prontidao }}</span>
+                </td>
+                <td class="px-4 py-3 text-right print:hidden">
+                  <button type="button" (click)="abrirItem.emit(item)" class="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100" [attr.aria-label]="'Abrir detalhes de ' + item.demanda_rotulo">Detalhes</button>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </ng-container>
+</section>

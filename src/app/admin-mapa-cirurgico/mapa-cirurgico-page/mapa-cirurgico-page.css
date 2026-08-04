@@ -1,0 +1,33 @@
+@media print {
+  :host {
+    display: block;
+    color: #111827;
+    background: white;
+  }
+
+  .mapa-shell {
+    display: block;
+    min-height: auto;
+    background: white;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  section {
+    break-inside: avoid;
+  }
+
+  app-mapa-semanal button {
+    appearance: none;
+    border-color: #d1d5db;
+    color: #111827;
+    box-shadow: none;
+  }
+}

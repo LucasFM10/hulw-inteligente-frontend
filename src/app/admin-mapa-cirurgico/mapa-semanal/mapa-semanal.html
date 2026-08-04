@@ -1,0 +1,34 @@
+<section class="overflow-x-auto" aria-label="Programacao semanal">
+  <div class="grid min-w-[112rem] grid-cols-7 divide-x divide-slate-200 bg-white">
+    <section *ngFor="let dia of dias" class="min-w-64">
+      <button type="button" (click)="abrirDia.emit(dia.data)" class="sticky top-0 z-10 w-full border-b border-slate-200 bg-slate-100 px-3 py-3 text-left hover:bg-slate-200 print:bg-white">
+        <span class="block text-sm font-bold text-slate-900">{{ dia.dia_semana | titlecase }}</span>
+        <span class="block text-xs text-slate-600">{{ dia.data | date:'dd/MM':'UTC' }} · {{ dia.total_itens }} cirurgia(s)</span>
+      </button>
+      <div *ngIf="!dia.possui_programacao" class="px-3 py-10 text-center text-xs text-slate-500">Sem programacao</div>
+      <ng-container *ngFor="let area of dia.areas">
+        <h3 class="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase text-slate-600">{{ area.nome }}</h3>
+        <ng-container *ngFor="let sala of area.salas">
+          <h4 class="px-3 pt-3 text-xs font-semibold text-slate-800">{{ sala.codigo || sala.nome }}</h4>
+          <ng-container *ngFor="let sessao of sala.sessoes">
+            <button
+              *ngFor="let item of sessao.itens"
+              type="button"
+              (click)="abrirItem.emit(item)"
+              class="m-2 block w-[calc(100%_-_1rem)] rounded-md border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-sky-400 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold text-slate-900">{{ horario(item) }}</span>
+                <span *ngIf="item.alertas.length" class="text-xs font-bold text-amber-700">{{ item.alertas.length }} alerta(s)</span>
+              </span>
+              <span class="mt-1 block text-sm font-semibold text-slate-900">{{ item.procedimento }}</span>
+              <span class="mt-1 block text-xs text-slate-600">{{ item.demanda_rotulo }}</span>
+              <span class="mt-1 block text-xs text-slate-500">{{ item.cirurgiao }}</span>
+              <span class="mt-2 block text-xs font-medium text-slate-700">{{ item.prontidao }}</span>
+            </button>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </section>
+  </div>
+</section>

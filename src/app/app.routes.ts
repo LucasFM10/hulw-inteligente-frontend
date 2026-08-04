@@ -47,6 +47,18 @@ export const routes: Routes = [
     canActivate: [adminAuthGuard],
   },
   {
+    path: 'admin/programacao/mapa/diario',
+    loadComponent: () => import('./admin-mapa-cirurgico/mapa-cirurgico-page/mapa-cirurgico-page').then(m => m.MapaCirurgicoPage),
+    canActivate: [adminAuthGuard],
+    data: { modo: 'diario' },
+  },
+  {
+    path: 'admin/programacao/mapa/semanal',
+    loadComponent: () => import('./admin-mapa-cirurgico/mapa-cirurgico-page/mapa-cirurgico-page').then(m => m.MapaCirurgicoPage),
+    canActivate: [adminAuthGuard],
+    data: { modo: 'semanal' },
+  },
+  {
     path: 'admin/salas-cirurgicas',
     loadComponent: () => import('./admin-salas/salas-list/salas-list').then(m => m.SalasList),
     canActivate: [adminAuthGuard],

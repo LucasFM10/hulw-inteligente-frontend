@@ -1,0 +1,68 @@
+<form (ngSubmit)="confirmar()" class="border-y border-slate-200 bg-white px-4 py-4 print:hidden" aria-label="Filtros do mapa cirurgico">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-8">
+    <label class="text-xs font-medium text-slate-600">Agenda
+      <select [(ngModel)]="rascunho.agenda_id" name="agenda_id" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todas</option>
+        <option *ngFor="let agenda of mapa.agendas" [value]="agenda.id">{{ agenda.especialidade }} {{ agenda.mes }}/{{ agenda.ano }}</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Area
+      <select [(ngModel)]="rascunho.area" name="area" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todas</option>
+        <option *ngFor="let area of mapa.areas_disponiveis" [value]="area">{{ area }}</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Sala
+      <select [(ngModel)]="rascunho.sala_id" name="sala_id" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todas</option>
+        <option *ngFor="let sala of mapa.salas_disponiveis" [value]="sala.id">{{ sala.codigo || sala.nome }}</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Especialidade
+      <select [(ngModel)]="rascunho.especialidade_id" name="especialidade_id" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todas</option>
+        <option *ngFor="let opcao of mapa.especialidades_disponiveis" [value]="opcao.id">{{ opcao.nome }}</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Cirurgiao
+      <select [(ngModel)]="rascunho.cirurgiao_id" name="cirurgiao_id" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todos</option>
+        <option *ngFor="let opcao of mapa.cirurgioes_disponiveis" [value]="opcao.id">{{ opcao.nome }}</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Turno
+      <select [(ngModel)]="rascunho.turno" name="turno" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todos</option>
+        <option *ngFor="let turno of mapa.turnos_disponiveis" [value]="turno">{{ turno }}</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Status
+      <select [(ngModel)]="rascunho.status" name="status" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todos</option>
+        <option value="PRE_AGENDADO">Pre-agendado</option>
+        <option value="AGUARDANDO_CONFIRMACAO">Aguardando confirmacao</option>
+        <option value="CIRURGIA_AGENDADA">Cirurgia agendada</option>
+        <option value="CIRURGIA_CANCELADA">Cancelada</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Prontidao
+      <select [(ngModel)]="rascunho.prontidao" name="prontidao" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
+        <option value="">Todas</option>
+        <option value="NAO_AVALIADO">Nao avaliado</option>
+        <option value="PENDENTE">Pendente</option>
+        <option value="PRONTO">Pronto</option>
+        <option value="IMPEDIMENTO">Impedimento</option>
+      </select>
+    </label>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+    <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+      <input type="checkbox" [(ngModel)]="rascunho.somente_alertas" name="somente_alertas" class="rounded border-slate-300 text-sky-600">
+      Somente itens com alertas
+    </label>
+    <div class="flex gap-2">
+      <button type="button" (click)="limpar.emit()" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Limpar</button>
+      <button type="submit" class="rounded-md bg-sky-700 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-800">Aplicar filtros</button>
+    </div>
+  </div>
+</form>
