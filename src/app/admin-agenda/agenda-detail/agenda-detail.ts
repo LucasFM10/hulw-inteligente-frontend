@@ -949,6 +949,7 @@ export class AgendaDetail implements OnInit {
       observacoes: obsTrim || null
     };
 
+    this.modalDesfechoAberto = true;
     this.loadingModal = true;
     this.erroModal = '';
 
