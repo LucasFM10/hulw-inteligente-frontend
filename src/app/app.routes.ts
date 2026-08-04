@@ -37,6 +37,16 @@ export const routes: Routes = [
     canActivate: [adminAuthGuard],
   },
   {
+    path: 'admin/otimizacao/gerar',
+    loadComponent: () => import('./admin-otimizacao/gerar-proposta/gerar-proposta').then(m => m.GerarProposta),
+    canActivate: [adminAuthGuard],
+  },
+  {
+    path: 'admin/otimizacao/propostas/:propostaId',
+    loadComponent: () => import('./admin-otimizacao/proposta-analise/proposta-analise').then(m => m.PropostaAnalise),
+    canActivate: [adminAuthGuard],
+  },
+  {
     path: 'admin/salas-cirurgicas',
     loadComponent: () => import('./admin-salas/salas-list/salas-list').then(m => m.SalasList),
     canActivate: [adminAuthGuard],

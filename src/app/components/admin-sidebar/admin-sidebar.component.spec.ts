@@ -22,6 +22,7 @@ describe('AdminSidebarComponent', () => {
         provideRouter([
           { path: 'admin', component: AdminSidebarComponent },
           { path: 'admin/agenda', component: AdminSidebarComponent },
+          { path: 'admin/otimizacao/gerar', component: AdminSidebarComponent },
           { path: 'admin/salas-cirurgicas', component: AdminSidebarComponent },
           { path: 'admin/equipamentos', component: AdminSidebarComponent },
           { path: 'admin/materiais', component: AdminSidebarComponent },
@@ -37,17 +38,18 @@ describe('AdminSidebarComponent', () => {
     fixture.detectChanges();
   });
 
-  it('1 & 9. deve criar o componente standalone e renderizar 6 itens de navegação', () => {
+  it('1 & 9. deve criar o componente standalone e renderizar 7 itens de navegação', () => {
     expect(component).toBeTruthy();
     const links = fixture.debugElement.queryAll(By.css('nav a'));
-    expect(links.length).toBe(6);
+    expect(links.length).toBe(7);
   });
 
-  it('2 & 3. os seis links devem apontar para as rotas corretas na ordem exata', () => {
+  it('2 & 3. os sete links devem apontar para as rotas corretas na ordem exata', () => {
     const links = fixture.debugElement.queryAll(By.css('nav a'));
     const rotasEsperadas = [
       '/admin',
       '/admin/agenda',
+      '/admin/otimizacao/gerar',
       '/admin/salas-cirurgicas',
       '/admin/equipamentos',
       '/admin/materiais',
@@ -56,6 +58,7 @@ describe('AdminSidebarComponent', () => {
     const textosEsperados = [
       'Dashboard',
       'Agenda Cirúrgica',
+      'Otimizacao',
       'Salas Cirúrgicas',
       'Equipamentos',
       'Materiais',
