@@ -1,0 +1,25 @@
+<section class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+  <div class="border-b border-slate-200 bg-slate-50 px-4 py-3">
+    <p class="text-sm font-semibold text-slate-900">Conflitos e alertas</p>
+    <p class="mt-1 text-xs text-slate-500">{{ bloqueantes }} bloqueante(s), {{ alertas }} alerta(s)</p>
+  </div>
+  <div class="divide-y divide-slate-100">
+    <div *ngIf="conflitos.length === 0" class="px-4 py-6 text-sm text-slate-500">Nenhum conflito registrado.</div>
+    <article *ngFor="let conflito of conflitos; trackBy: trackByConflito" class="px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex rounded px-2 py-0.5 text-xs font-medium ring-1 ring-inset" [ngClass]="badge(conflito)">
+          {{ rotulo(conflito) }}
+        </span>
+        <span class="font-mono text-[11px] text-slate-500">{{ conflito.constraint_id }}</span>
+      </div>
+      <p class="mt-2 text-sm leading-6 text-slate-700">{{ conflito.mensagem }}</p>
+      <p *ngIf="conflito.correcao_sugerida" class="mt-1 text-xs leading-5 text-slate-500">{{ conflito.correcao_sugerida }}</p>
+      <dl class="mt-2 grid grid-cols-1 gap-1 text-xs text-slate-500 sm:grid-cols-2">
+        <div *ngIf="conflito.item_proposta_id"><dt class="font-medium text-slate-600">Item</dt><dd class="font-mono">{{ conflito.item_proposta_id }}</dd></div>
+        <div *ngIf="conflito.segundo_item_proposta_id"><dt class="font-medium text-slate-600">Segundo item</dt><dd class="font-mono">{{ conflito.segundo_item_proposta_id }}</dd></div>
+        <div *ngIf="conflito.sala_id"><dt class="font-medium text-slate-600">Sala</dt><dd class="font-mono">{{ conflito.sala_id }}</dd></div>
+        <div *ngIf="conflito.profissional_id"><dt class="font-medium text-slate-600">Profissional</dt><dd class="font-mono">{{ conflito.profissional_id }}</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>

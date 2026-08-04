@@ -1,12 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { PropostaAprovacaoPanel } from '../proposta-aprovacao-panel/proposta-aprovacao-panel';
+import { PropostaComparacao } from '../proposta-comparacao/proposta-comparacao';
+import { PropostaConflitosPanel } from '../proposta-conflitos-panel/proposta-conflitos-panel';
+import { PropostaItemEditor } from '../proposta-item-editor/proposta-item-editor';
 import {
+  AlteracaoRevisaoPropostaRequest,
+  AprovarConverterPropostaRequest,
+  AprovarConverterPropostaResponse,
   DemandaNaoAlocadaAnalise,
   ExplicacaoDecisao,
   ItemPropostaAnalise,
+  ProfissionalResumoOtimizacao,
   PropostaOtimizacaoDetalhe,
+  SalaResumoOtimizacao,
+  VersaoPropostaResumo,
 } from '../otimizacao.models';
 import { OtimizacaoService } from '../otimizacao.service';
 
@@ -38,7 +49,15 @@ interface SelecaoExplicacao {
 @Component({
   selector: 'app-proposta-analise',
   standalone: true,
-  imports: [CommonModule, RouterModule, AdminSidebarComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    AdminSidebarComponent,
+    PropostaItemEditor,
+    PropostaConflitosPanel,
+    PropostaComparacao,
+    PropostaAprovacaoPanel,
+  ],
   templateUrl: './proposta-analise.html',
   styleUrl: './proposta-analise.css',
 })
@@ -48,12 +67,21 @@ export class PropostaAnalise implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   proposta: PropostaOtimizacaoDetalhe | null = null;
+  salas: SalaResumoOtimizacao[] = [];
+  profissionais: ProfissionalResumoOtimizacao[] = [];
   dias: DiaProposta[] = [];
   salasSemana: SalaSemana[] = [];
   selecao: SelecaoExplicacao | null = null;
+  itemEmEdicao: ItemPropostaAnalise | null = null;
+  demandaEmEdicao: DemandaNaoAlocadaAnalise | null = null;
+  resultadoConversao: AprovarConverterPropostaResponse | null = null;
   loading = true;
   erro = '';
-  aba: 'agenda' | 'nao_alocadas' | 'metricas' = 'agenda';
+  erroAcao = '';
+  mensagemAcao = '';
+  processandoRevisao = false;
+  processandoAprovacao = false;
+  aba: 'agenda' | 'nao_alocadas' | 'conflitos' | 'historico' | 'aprovacao' | 'metricas' = 'agenda';
 
   ngOnInit(): void {
     const propostaId = this.route.snapshot.paramMap.get('propostaId');
@@ -68,9 +96,15 @@ export class PropostaAnalise implements OnInit {
   carregarProposta(propostaId: string): void {
     this.loading = true;
     this.erro = '';
-    this.otimizacaoService.obterProposta(propostaId).subscribe({
-      next: (proposta) => {
+    forkJoin({
+      proposta: this.otimizacaoService.obterProposta(propostaId),
+      salas: this.otimizacaoService.listarSalas(),
+      profissionais: this.otimizacaoService.listarProfissionais(),
+    }).subscribe({
+      next: ({ proposta, salas, profissionais }) => {
         this.proposta = proposta;
+        this.salas = salas;
+        this.profissionais = profissionais;
         this.dias = this.montarDias(proposta.periodo_inicio, proposta.periodo_fim);
         this.salasSemana = this.montarSalasSemana(proposta.itens, this.dias);
         this.selecionarPrimeiroRegistro();
@@ -103,8 +137,98 @@ export class PropostaAnalise implements OnInit {
     };
   }
 
-  alterarAba(aba: 'agenda' | 'nao_alocadas' | 'metricas'): void {
+  alterarAba(aba: 'agenda' | 'nao_alocadas' | 'conflitos' | 'historico' | 'aprovacao' | 'metricas'): void {
     this.aba = aba;
+  }
+
+  get versaoCorrente(): VersaoPropostaResumo | null {
+    return this.proposta?.versoes.find((versao) => versao.eh_versao_corrente) || null;
+  }
+
+  get editavel(): boolean {
+    return !!this.proposta && ['GERADA', 'EM_REVISAO'].includes(this.proposta.status);
+  }
+
+  abrirEdicaoItem(item: ItemPropostaAnalise): void {
+    if (!this.editavel) {
+      return;
+    }
+    this.itemEmEdicao = item;
+    this.demandaEmEdicao = null;
+    this.selecionarItem(item);
+  }
+
+  abrirInclusaoDemanda(demanda: DemandaNaoAlocadaAnalise): void {
+    if (!this.editavel) {
+      return;
+    }
+    this.itemEmEdicao = null;
+    this.demandaEmEdicao = demanda;
+    this.selecionarNaoAlocada(demanda);
+  }
+
+  fecharEditor(): void {
+    this.itemEmEdicao = null;
+    this.demandaEmEdicao = null;
+  }
+
+  salvarAlteracao(alteracao: AlteracaoRevisaoPropostaRequest): void {
+    if (!this.proposta || !this.versaoCorrente) {
+      return;
+    }
+    this.processandoRevisao = true;
+    this.erroAcao = '';
+    this.mensagemAcao = '';
+    this.otimizacaoService.revisarProposta(this.proposta.id, {
+      versao_base_id: this.versaoCorrente.id,
+      justificativa_geral: alteracao.justificativa,
+      resumo_alteracoes: `Revisao manual: ${alteracao.tipo_alteracao}`,
+      alteracoes: [alteracao],
+    }).subscribe({
+      next: (resposta) => {
+        this.processandoRevisao = false;
+        this.atualizarProposta(resposta.proposta);
+        this.mensagemAcao = `Versao ${resposta.nova_versao.numero_versao} criada.`;
+        this.fecharEditor();
+        this.cdr.detectChanges();
+      },
+      error: (erro) => {
+        this.processandoRevisao = false;
+        this.erroAcao = erro?.status === 409
+          ? 'A proposta mudou ou nao aceita revisao neste estado. Recarregue antes de salvar.'
+          : (erro?.error?.detail || 'Nao foi possivel criar a nova versao.');
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  aprovarConverter(payload: AprovarConverterPropostaRequest): void {
+    if (!this.proposta) {
+      return;
+    }
+    this.processandoAprovacao = true;
+    this.erroAcao = '';
+    this.mensagemAcao = '';
+    this.otimizacaoService.aprovarConverterProposta(this.proposta.id, payload).subscribe({
+      next: (resposta) => {
+        this.resultadoConversao = resposta;
+        this.mensagemAcao = resposta.mensagem;
+        this.processandoAprovacao = false;
+        this.otimizacaoService.obterProposta(this.proposta!.id).subscribe({
+          next: (proposta) => {
+            this.atualizarProposta(proposta);
+            this.cdr.detectChanges();
+          },
+        });
+      },
+      error: (erro) => {
+        this.processandoAprovacao = false;
+        this.erroAcao = erro?.status === 409
+          ? (erro?.error?.detail || 'A aprovacao foi bloqueada pelo backend.')
+          : 'Nao foi possivel aprovar e criar a agenda oficial.';
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   statusBadge(status: string): string {
@@ -188,6 +312,17 @@ export class PropostaAnalise implements OnInit {
 
   trackByNaoAlocada(index: number, demanda: DemandaNaoAlocadaAnalise): string {
     return demanda.id;
+  }
+
+  trackByVersao(index: number, versao: VersaoPropostaResumo): string {
+    return versao.id;
+  }
+
+  private atualizarProposta(proposta: PropostaOtimizacaoDetalhe): void {
+    this.proposta = proposta;
+    this.dias = this.montarDias(proposta.periodo_inicio, proposta.periodo_fim);
+    this.salasSemana = this.montarSalasSemana(proposta.itens, this.dias);
+    this.selecionarPrimeiroRegistro();
   }
 
   private selecionarPrimeiroRegistro(): void {

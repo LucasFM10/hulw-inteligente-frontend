@@ -41,6 +41,12 @@
         <div *ngIf="erro" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {{ erro }}
         </div>
+        <div *ngIf="erroAcao" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" aria-live="assertive">
+          {{ erroAcao }}
+        </div>
+        <div *ngIf="mensagemAcao" class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" aria-live="polite">
+          {{ mensagemAcao }}
+        </div>
 
         <ng-container *ngIf="proposta && !loading">
           <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 mb-5">
@@ -94,6 +100,30 @@
                   >
                     Metricas
                   </button>
+                  <button
+                    type="button"
+                    (click)="alterarAba('conflitos')"
+                    class="rounded-md px-3 py-1.5 text-sm font-medium"
+                    [ngClass]="aba === 'conflitos' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'"
+                  >
+                    Conflitos
+                  </button>
+                  <button
+                    type="button"
+                    (click)="alterarAba('historico')"
+                    class="rounded-md px-3 py-1.5 text-sm font-medium"
+                    [ngClass]="aba === 'historico' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'"
+                  >
+                    Versoes
+                  </button>
+                  <button
+                    type="button"
+                    (click)="alterarAba('aprovacao')"
+                    class="rounded-md px-3 py-1.5 text-sm font-medium"
+                    [ngClass]="aba === 'aprovacao' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'"
+                  >
+                    Aprovacao
+                  </button>
                 </div>
 
                 <div *ngIf="aba === 'agenda'" class="overflow-x-auto">
@@ -119,19 +149,29 @@
                         </td>
                         <td *ngFor="let bloco of sala.dias; trackBy: trackByBloco" class="px-3 py-3 border-l border-slate-100">
                           <div class="space-y-2 min-h-24">
-                            <button
+                            <div
                               *ngFor="let item of bloco.itens; trackBy: trackByItem"
-                              type="button"
-                              (click)="selecionarItem(item)"
                               class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-left text-xs hover:border-sky-300 hover:bg-sky-50"
                             >
-                              <span class="block font-semibold text-slate-900">{{ formatarHora(item.horario_inicio) }} - {{ formatarHora(item.horario_fim) }}</span>
-                              <span class="mt-1 block truncate text-slate-700">{{ item.demanda_rotulo }}</span>
-                              <span class="mt-1 block truncate text-slate-500">{{ item.procedimento || 'Procedimento' }}</span>
-                              <span class="mt-2 inline-flex rounded px-1.5 py-0.5 ring-1 ring-inset" [ngClass]="prioridadeBadge(item.prioridade)">
-                                {{ prioridadeLabel(item.prioridade) }}
-                              </span>
-                            </button>
+                              <button type="button" class="w-full text-left" (click)="selecionarItem(item)">
+                                <span class="block font-semibold text-slate-900">{{ formatarHora(item.horario_inicio) }} - {{ formatarHora(item.horario_fim) }}</span>
+                                <span class="mt-1 block truncate text-slate-700">{{ item.demanda_rotulo }}</span>
+                                <span class="mt-1 block truncate text-slate-500">{{ item.procedimento || 'Procedimento' }}</span>
+                              </button>
+                              <div class="mt-2 flex items-center justify-between gap-2">
+                                <span class="inline-flex rounded px-1.5 py-0.5 ring-1 ring-inset" [ngClass]="prioridadeBadge(item.prioridade)">
+                                  {{ prioridadeLabel(item.prioridade) }}
+                                </span>
+                                <button
+                                  type="button"
+                                  class="rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-white disabled:opacity-50"
+                                  [disabled]="!editavel"
+                                  (click)="abrirEdicaoItem(item)"
+                                >
+                                  Editar
+                                </button>
+                              </div>
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -148,11 +188,12 @@
                         <th class="px-4 py-3">Prioridade</th>
                         <th class="px-4 py-3">Motivo</th>
                         <th class="px-4 py-3">Detalhe</th>
+                        <th class="px-4 py-3">Acao</th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                       <tr *ngIf="proposta.demandas_nao_alocadas.length === 0">
-                        <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">Nenhuma demanda ficou fora da proposta.</td>
+                        <td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Nenhuma demanda ficou fora da proposta.</td>
                       </tr>
                       <tr
                         *ngFor="let demanda of proposta.demandas_nao_alocadas; trackBy: trackByNaoAlocada"
@@ -168,9 +209,52 @@
                         </td>
                         <td class="px-4 py-3 text-sm text-slate-700">{{ rotuloMotivo(demanda.motivo) }}</td>
                         <td class="px-4 py-3 text-sm text-slate-600">{{ demanda.detalhe || '-' }}</td>
+                        <td class="px-4 py-3 text-sm">
+                          <button
+                            type="button"
+                            class="rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                            [disabled]="!editavel"
+                            (click)="abrirInclusaoDemanda(demanda); $event.stopPropagation()"
+                          >
+                            Programar
+                          </button>
+                        </td>
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                <div *ngIf="aba === 'conflitos'" class="p-4">
+                  <app-proposta-conflitos-panel [conflitos]="proposta.conflitos"></app-proposta-conflitos-panel>
+                </div>
+
+                <div *ngIf="aba === 'historico'" class="p-4 space-y-4">
+                  <div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
+                    <div class="border-b border-slate-200 bg-slate-50 px-4 py-3">
+                      <p class="text-sm font-semibold text-slate-900">Historico de versoes</p>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                      <div *ngFor="let versao of proposta.versoes; trackBy: trackByVersao" class="px-4 py-3 text-sm">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-semibold text-slate-900">v{{ versao.numero_versao }}</span>
+                          <span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ versao.origem }}</span>
+                          <span *ngIf="versao.eh_versao_corrente" class="rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Corrente</span>
+                        </div>
+                        <p class="mt-1 text-slate-600">{{ versao.justificativa_geral || versao.resumo_alteracoes || '-' }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ versao.criada_por_id || 'sistema' }} - {{ versao.criada_em || '-' }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <app-proposta-comparacao [proposta]="proposta"></app-proposta-comparacao>
+                </div>
+
+                <div *ngIf="aba === 'aprovacao'" class="p-4">
+                  <app-proposta-aprovacao-panel
+                    [proposta]="proposta"
+                    [processando]="processandoAprovacao"
+                    [resultado]="resultadoConversao"
+                    (aprovar)="aprovarConverter($event)"
+                  ></app-proposta-aprovacao-panel>
                 </div>
 
                 <div *ngIf="aba === 'metricas'" class="p-4">
@@ -184,7 +268,20 @@
               </div>
             </div>
 
-            <aside class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <aside class="space-y-4">
+              <app-proposta-item-editor
+                *ngIf="itemEmEdicao || demandaEmEdicao"
+                [item]="itemEmEdicao"
+                [demanda]="demandaEmEdicao"
+                [salas]="salas"
+                [profissionais]="profissionais"
+                [processando]="processandoRevisao"
+                [editavel]="editavel"
+                (salvar)="salvarAlteracao($event)"
+                (cancelar)="fecharEditor()"
+              ></app-proposta-item-editor>
+
+              <section class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div class="border-b border-slate-200 bg-slate-50 px-4 py-3">
                 <p class="text-sm font-semibold text-slate-900">Explicacoes</p>
                 <p *ngIf="selecao" class="mt-1 text-xs text-slate-500">{{ selecao.titulo }} - {{ selecao.subtitulo }}</p>
@@ -201,6 +298,7 @@
                   </div>
                 </div>
               </div>
+              </section>
             </aside>
           </section>
         </ng-container>

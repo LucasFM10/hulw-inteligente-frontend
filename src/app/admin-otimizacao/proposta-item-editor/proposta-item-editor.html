@@ -1,0 +1,106 @@
+<section *ngIf="item || demanda" class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+  <div class="border-b border-slate-200 bg-slate-50 px-4 py-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold text-slate-900">{{ item?.demanda_rotulo || demanda?.demanda_rotulo }}</p>
+        <p class="mt-1 text-xs text-slate-500">{{ item?.procedimento || demanda?.procedimento || 'Procedimento' }}</p>
+      </div>
+      <button type="button" class="rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-white" (click)="cancelar.emit()">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <form class="grid grid-cols-1 gap-3 p-4" [formGroup]="form" (ngSubmit)="enviar()">
+    <label *ngIf="!modoInclusao" class="grid gap-1 text-sm">
+      <span class="font-medium text-slate-700">Operacao</span>
+      <select formControlName="tipo_alteracao" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option *ngFor="let tipo of tiposItem" [value]="tipo.valor">{{ tipo.label }}</option>
+      </select>
+    </label>
+
+    <label *ngIf="tipoAtual() === 'ALTERAR_SALA' || tipoAtual() === 'ADICIONAR_ITEM'" class="grid gap-1 text-sm">
+      <span class="font-medium text-slate-700">Sala</span>
+      <select formControlName="sala_id" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option [ngValue]="null">Selecione</option>
+        <option *ngFor="let sala of salas" [value]="sala.id" [disabled]="!sala.ativa">{{ sala.nome }}{{ sala.codigo ? ' - ' + sala.codigo : '' }}</option>
+      </select>
+    </label>
+
+    <div *ngIf="tipoAtual() === 'ALTERAR_DATA' || tipoAtual() === 'ADICIONAR_ITEM'" class="grid gap-1 text-sm">
+      <label class="font-medium text-slate-700" for="data-editor">Data</label>
+      <input id="data-editor" type="date" formControlName="data" class="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+    </div>
+
+    <div *ngIf="tipoAtual() === 'ALTERAR_HORARIO' || tipoAtual() === 'ADICIONAR_ITEM'" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <label class="grid gap-1 text-sm">
+        <span class="font-medium text-slate-700">Inicio</span>
+        <input type="time" formControlName="horario_inicio" class="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+      </label>
+      <label class="grid gap-1 text-sm">
+        <span class="font-medium text-slate-700">Fim</span>
+        <input type="time" formControlName="horario_fim" class="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+      </label>
+      <label class="grid gap-1 text-sm">
+        <span class="font-medium text-slate-700">Turno</span>
+        <select formControlName="turno" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+          <option [ngValue]="null">-</option>
+          <option value="MANHA">Manha</option>
+          <option value="TARDE">Tarde</option>
+          <option value="NOITE">Noite</option>
+          <option value="INTEGRAL">Integral</option>
+        </select>
+      </label>
+    </div>
+
+    <label *ngIf="tipoAtual() === 'ALTERAR_ORDEM' || tipoAtual() === 'ADICIONAR_ITEM'" class="grid gap-1 text-sm">
+      <span class="font-medium text-slate-700">Ordem</span>
+      <input type="number" min="1" formControlName="ordem" class="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+    </label>
+
+    <label *ngIf="tipoAtual() === 'ALTERAR_CIRURGIAO' || tipoAtual() === 'ADICIONAR_ITEM'" class="grid gap-1 text-sm">
+      <span class="font-medium text-slate-700">Cirurgiao principal</span>
+      <select formControlName="cirurgiao_principal_id" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option [ngValue]="null">Selecione</option>
+        <option *ngFor="let profissional of profissionais" [value]="profissional.id">{{ profissional.nome }}</option>
+      </select>
+    </label>
+
+    <label *ngIf="tipoAtual() === 'REMOVER_ITEM'" class="inline-flex items-center gap-2 text-sm text-slate-700">
+      <input type="checkbox" formControlName="retornar_para_nao_alocadas" class="rounded border-slate-300" />
+      Retornar para nao alocadas
+    </label>
+
+    <label *ngIf="tipoAtual() === 'REMOVER_ITEM' && form.controls.retornar_para_nao_alocadas.value" class="grid gap-1 text-sm">
+      <span class="font-medium text-slate-700">Detalhe</span>
+      <textarea formControlName="detalhe_nao_alocacao" rows="2" class="rounded-md border border-slate-300 px-3 py-2 text-sm"></textarea>
+    </label>
+
+    <label class="grid gap-1 text-sm">
+      <span class="font-medium text-slate-700">Justificativa</span>
+      <textarea
+        formControlName="justificativa"
+        rows="4"
+        aria-describedby="justificativa-ajuda"
+        class="rounded-md border border-slate-300 px-3 py-2 text-sm"
+      ></textarea>
+      <span id="justificativa-ajuda" class="text-xs text-slate-500">{{ justificativaLength }}/2000 caracteres</span>
+      <span *ngIf="form.controls.justificativa.touched && form.controls.justificativa.invalid" class="text-xs text-red-700">
+        Justificativa operacional obrigatoria com ao menos 10 caracteres.
+      </span>
+    </label>
+
+    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+      <button type="button" class="rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" (click)="cancelar.emit()">
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="!editavel || processando"
+      >
+        {{ processando ? 'Salvando...' : 'Criar versao' }}
+      </button>
+    </div>
+  </form>
+</section>

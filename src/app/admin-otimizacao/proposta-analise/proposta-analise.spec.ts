@@ -76,17 +76,39 @@ const propostaMock: PropostaOtimizacaoDetalhe = {
     },
   ],
   conflitos: [],
-  versoes: [],
+  versoes: [
+    {
+      id: 'versao-1',
+      numero_versao: 1,
+      origem: 'GERADA_OTIMIZADOR',
+      criada_por_id: 'solver',
+      criada_em: '2026-08-04T15:00:00Z',
+      justificativa_geral: 'Versao inicial gerada pelo motor.',
+      eh_versao_corrente: true,
+    },
+  ],
 };
 
 describe('PropostaAnalise', () => {
   let fixture: ComponentFixture<PropostaAnalise>;
   let component: PropostaAnalise;
-  let serviceMock: { obterProposta: ReturnType<typeof vi.fn> };
+  let serviceMock: {
+    obterProposta: ReturnType<typeof vi.fn>;
+    listarSalas: ReturnType<typeof vi.fn>;
+    listarProfissionais: ReturnType<typeof vi.fn>;
+    revisarProposta: ReturnType<typeof vi.fn>;
+    aprovarConverterProposta: ReturnType<typeof vi.fn>;
+    compararVersoes: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     serviceMock = {
       obterProposta: vi.fn().mockReturnValue(of(propostaMock)),
+      listarSalas: vi.fn().mockReturnValue(of([{ id: 'sala-1', nome: 'Sala 01', codigo: 'S01', ativa: true }])),
+      listarProfissionais: vi.fn().mockReturnValue(of([{ id: 'prof-1', nome: 'Cirurgiao', matricula: 'M1' }])),
+      revisarProposta: vi.fn(),
+      aprovarConverterProposta: vi.fn(),
+      compararVersoes: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -107,6 +129,8 @@ describe('PropostaAnalise', () => {
   it('deve renderizar proposta semanal por sala com rotulos anonimos', () => {
     expect(component).toBeTruthy();
     expect(serviceMock.obterProposta).toHaveBeenCalledWith('prop-1');
+    expect(serviceMock.listarSalas).toHaveBeenCalled();
+    expect(serviceMock.listarProfissionais).toHaveBeenCalled();
     expect(component.salasSemana.length).toBe(1);
     const texto = fixture.nativeElement.textContent;
     expect(texto).toContain('DEMANDA-00000001');
@@ -124,5 +148,13 @@ describe('PropostaAnalise', () => {
     expect(component.selecao?.titulo).toBe('DEMANDA-00000002');
     expect(component.selecao?.explicacoes[0].texto).toContain('Sem janela disponivel.');
     expect(component.selecao?.tipo).toBe('nao_alocada');
+  });
+
+  it('deve abrir editor de item e exigir proposta editavel', () => {
+    component.abrirEdicaoItem(propostaMock.itens[0]);
+
+    expect(component.itemEmEdicao?.id).toBe('item-1');
+    expect(component.demandaEmEdicao).toBeNull();
+    expect(component.editavel).toBe(true);
   });
 });
