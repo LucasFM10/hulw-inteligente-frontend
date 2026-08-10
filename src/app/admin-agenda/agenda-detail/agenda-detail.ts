@@ -890,7 +890,54 @@ export class AgendaDetail implements OnInit {
     this.preenchimentoSessaoId = '';
     this.resultadoPreenchimento = null;
   }
-  
+  aplicarPresetHorario(inicio: string, fim: string) {
+    this.novaSessaoHoraInicio = inicio;
+    this.novaSessaoHoraFim = fim;
+  }
+
+  gerarSugestaoCpSat(sessaoId: string) {
+    this.preenchimentoSessaoId = sessaoId;
+    this.loadingModal = true;
+    this.erroModal = '';
+    this.resultadoPreenchimento = null;
+    this.modalPreenchimentoAberto = true;
+
+    this.agendaService.gerarSugestaoSessao(sessaoId).subscribe({
+      next: (res) => {
+        this.resultadoPreenchimento = res;
+        this.loadingModal = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.erroModal = err.error?.detail || 'Erro ao gerar sugestão via CP-SAT.';
+        this.loadingModal = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  aplicarPropostaSugestao() {
+    if (!this.resultadoPreenchimento?.proposta_id || !this.preenchimentoSessaoId) return;
+    this.loadingModal = true;
+    this.erroModal = '';
+    this.agendaService.aplicarPropostaSessao(this.preenchimentoSessaoId, this.resultadoPreenchimento.proposta_id).subscribe({
+      next: (agendaAtualizada) => {
+        this.agenda = agendaAtualizada;
+        this.sucesso = 'Proposta de sugestão aplicada com sucesso!';
+        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 4000);
+        this.fecharModalPreenchimento();
+        this.carregarDados();
+        this.loadingModal = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.erroModal = err.error?.detail || 'Erro ao aplicar proposta na sessão.';
+        this.loadingModal = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   executarPreenchimento() {
     if (!this.formPreenchimento.sala_id) {
       this.erroModal = "Selecione uma sala cirúrgica padrão.";
@@ -902,23 +949,11 @@ export class AgendaDetail implements OnInit {
     this.agendaService.preencherAutomatico(this.preenchimentoSessaoId, this.formPreenchimento).subscribe({
       next: (res) => {
         this.resultadoPreenchimento = res;
-        this.sucesso = `Adicionados ${res.itens_adicionados} itens automaticamente.`;
-        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 4000);
-        
-        // Atualiza a sessão
-        if (this.agenda && this.agenda.sessoes) {
-          const index = this.agenda.sessoes.findIndex(s => s.id === res.sessao.id);
-          if (index !== -1) {
-            this.agenda.sessoes[index] = res.sessao;
-          }
-        }
-        
-        this.carregarElegiveis();
         this.loadingModal = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.erroModal = err.error?.detail || 'Erro ao preencher sessão.';
+        this.erroModal = err.error?.detail || 'Erro ao obter sugestão de preenchimento.';
         this.loadingModal = false;
         this.cdr.detectChanges();
       }

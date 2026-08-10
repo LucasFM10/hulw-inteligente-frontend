@@ -244,7 +244,15 @@ export class AgendaService {
     return this.http.post<ItemAgendaCirurgica[]>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/reordenar`, { item_ids: itemIds });
   }
 
-  // --- Fase 7: Auto-preenchimento ---
+  // --- Fase 7: Sugestão e Auto-preenchimento CP-SAT ---
+  gerarSugestaoSessao(sessaoId: string): Observable<any> {
+    return this.http.post<any>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/gerar-sugestao`, {});
+  }
+
+  aplicarPropostaSessao(sessaoId: string, propostaId: string): Observable<AgendaCirurgica> {
+    return this.http.post<AgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/aplicar-proposta`, { proposta_id: propostaId });
+  }
+
   preencherAutomatico(sessaoId: string, payload: any): Observable<PreenchimentoAutomaticoResponse> {
     return this.http.post<PreenchimentoAutomaticoResponse>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/preencher-automatico`, payload);
   }
