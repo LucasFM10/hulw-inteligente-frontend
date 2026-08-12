@@ -13,6 +13,7 @@ export type MotivoNaoAlocacaoProposta =
 export type TipoAlteracaoProposta =
   | 'ADICIONAR_ITEM'
   | 'REMOVER_ITEM'
+  | 'SUBSTITUIR_ITEM'
   | 'ALTERAR_SALA'
   | 'ALTERAR_DATA'
   | 'ALTERAR_HORARIO'
@@ -77,7 +78,6 @@ export interface ItemPropostaAnalise {
   sala_nome?: string | null;
   sala_codigo?: string | null;
   data: string;
-  turno?: string | null;
   horario_inicio: string;
   horario_fim: string;
   ordem: number;
@@ -182,7 +182,6 @@ export interface AlteracaoRevisaoPropostaRequest {
   entrada_fila_id?: string | null;
   sala_id?: string | null;
   data?: string | null;
-  turno?: string | null;
   horario_inicio?: string | null;
   horario_fim?: string | null;
   ordem?: number | null;

@@ -35,7 +35,6 @@ export interface SessaoCirurgica {
   data: string;
   hora_inicio?: string;
   hora_fim?: string;
-  turno?: string;
   sala_id?: string;
   responsavel_id?: string;
   status: string;
@@ -50,6 +49,7 @@ export interface PacienteIgnoradoResponse {
 }
 
 export interface PreenchimentoAutomaticoResponse {
+  proposta_id: string;
   itens_adicionados: number;
   minutos_ocupados: number;
   minutos_restantes: number;

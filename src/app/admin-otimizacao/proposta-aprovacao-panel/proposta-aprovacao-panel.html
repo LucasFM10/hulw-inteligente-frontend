@@ -1,14 +1,14 @@
 <section class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
   <div class="border-b border-slate-200 bg-slate-50 px-4 py-3">
-    <p class="text-sm font-semibold text-slate-900">Aprovacao e agenda oficial</p>
-    <p *ngIf="versaoCorrente" class="mt-1 text-xs text-slate-500">Versao corrente v{{ versaoCorrente.numero_versao }}</p>
+    <p class="text-sm font-semibold text-slate-900">Aprovação e agenda oficial</p>
+    <p *ngIf="versaoCorrente" class="mt-1 text-xs text-slate-500">Versão corrente v{{ versaoCorrente.numero_versao }}</p>
   </div>
 
   <div class="p-4">
     <div *ngIf="proposta" class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
       <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Alocadas</span><strong>{{ proposta.quantidade_alocada }}</strong></div>
-      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Nao alocadas</span><strong>{{ proposta.quantidade_nao_alocada }}</strong></div>
-      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Status</span><strong>{{ proposta.status }}</strong></div>
+      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Não alocadas</span><strong>{{ proposta.quantidade_nao_alocada }}</strong></div>
+      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Status</span><strong>{{ proposta.status | rotuloEnum }}</strong></div>
     </div>
 
     <div *ngIf="bloqueantes.length > 0" class="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -24,18 +24,18 @@
 
     <form class="mt-4 grid gap-3" [formGroup]="form" (ngSubmit)="enviar()">
       <label class="grid gap-1 text-sm">
-        <span class="font-medium text-slate-700">Observacao</span>
+        <span class="font-medium text-slate-700">Observação</span>
         <textarea rows="3" formControlName="observacao" class="rounded-md border border-slate-300 px-3 py-2 text-sm"></textarea>
       </label>
 
       <label *ngIf="alertas.length > 0" class="inline-flex items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" formControlName="alertas_aceitos" class="mt-1 rounded border-slate-300" />
-        <span>Declaro ciencia dos alertas ativos.</span>
+        <span>Declaro ciência dos alertas ativos.</span>
       </label>
 
       <label class="inline-flex items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" formControlName="confirmar_conversao" class="mt-1 rounded border-slate-300" />
-        <span>Confirmo a aprovacao da versao corrente e a criacao da agenda oficial.</span>
+        <span>Confirmo a aprovação da versão corrente e a criação da agenda oficial.</span>
       </label>
 
       <div class="flex justify-end border-t border-slate-100 pt-3">

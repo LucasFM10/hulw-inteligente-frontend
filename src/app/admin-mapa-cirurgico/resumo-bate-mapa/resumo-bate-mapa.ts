@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import { AlteracaoBateMapa, ResumoBateMapa } from '../mapa-cirurgico.models';
 
 @Component({
   selector: 'app-resumo-bate-mapa',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RotuloEnumPipe],
   templateUrl: './resumo-bate-mapa.html',
 })
 export class ResumoBateMapaPanel {

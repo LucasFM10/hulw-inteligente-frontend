@@ -29,6 +29,6 @@ export class MapaFiltros implements OnChanges {
 export function filtrosVazios(): FiltrosMapaCirurgico {
   return {
     agenda_id: '', area: '', sala_id: '', especialidade_id: '', cirurgiao_id: '',
-    turno: '', status: '', prontidao: '', somente_alertas: false,
+    status: '', prontidao: '', somente_alertas: false,
   };
 }

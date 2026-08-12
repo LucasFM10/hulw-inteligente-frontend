@@ -3,13 +3,14 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import { EspecialidadeResumo, GerarPropostaOtimizacaoRequest, GerarPropostaOtimizacaoResponse } from '../otimizacao.models';
 import { OtimizacaoService } from '../otimizacao.service';
 
 @Component({
   selector: 'app-gerar-proposta',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, AdminSidebarComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, AdminSidebarComponent, RotuloEnumPipe],
   templateUrl: './gerar-proposta.html',
   styleUrl: './gerar-proposta.css',
 })
@@ -48,7 +49,7 @@ export class GerarProposta implements OnInit {
       },
       error: () => {
         this.loadingEspecialidades = false;
-        this.erro = 'Nao foi possivel carregar especialidades. A geracao ainda pode ser feita sem filtro.';
+        this.erro = 'Não foi possível carregar especialidades. A geração ainda pode ser feita sem filtro.';
         this.cdr.detectChanges();
       },
     });
@@ -60,7 +61,7 @@ export class GerarProposta implements OnInit {
     if (this.form.invalid || !this.periodoValido()) {
       this.form.markAllAsTouched();
       if (!this.periodoValido()) {
-        this.erro = 'O periodo final deve ser igual ou posterior ao periodo inicial.';
+        this.erro = 'O período final deve ser igual ou posterior ao período inicial.';
       }
       return;
     }
@@ -113,7 +114,7 @@ export class GerarProposta implements OnInit {
     if (Array.isArray(detalhe) && detalhe.length > 0 && detalhe[0]?.msg) {
       return detalhe[0].msg;
     }
-    return 'Nao foi possivel gerar a proposta. Verifique os dados e tente novamente.';
+    return 'Não foi possível gerar a proposta. Verifique os dados e tente novamente.';
   }
 
   private formatarData(data: Date): string {

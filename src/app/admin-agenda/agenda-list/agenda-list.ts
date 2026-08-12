@@ -5,11 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { AgendaService, AgendaCirurgica } from '../agenda';
 
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 
 @Component({
   selector: 'app-agenda-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AdminSidebarComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AdminSidebarComponent, RotuloEnumPipe],
   templateUrl: './agenda-list.html'
 })
 export class AgendaList implements OnInit {

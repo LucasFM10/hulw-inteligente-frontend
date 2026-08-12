@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import {
   AprovarConverterPropostaRequest,
   AprovarConverterPropostaResponse,
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'app-proposta-aprovacao-panel',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, RotuloEnumPipe],
   templateUrl: './proposta-aprovacao-panel.html',
 })
 export class PropostaAprovacaoPanel implements OnChanges {

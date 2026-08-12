@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import { PropostaAprovacaoPanel } from '../proposta-aprovacao-panel/proposta-aprovacao-panel';
 import { PropostaComparacao } from '../proposta-comparacao/proposta-comparacao';
 import { PropostaConflitosPanel } from '../proposta-conflitos-panel/proposta-conflitos-panel';
@@ -14,9 +14,7 @@ import {
   DemandaNaoAlocadaAnalise,
   ExplicacaoDecisao,
   ItemPropostaAnalise,
-  ProfissionalResumoOtimizacao,
   PropostaOtimizacaoDetalhe,
-  SalaResumoOtimizacao,
   VersaoPropostaResumo,
 } from '../otimizacao.models';
 import { OtimizacaoService } from '../otimizacao.service';
@@ -57,6 +55,7 @@ interface SelecaoExplicacao {
     PropostaConflitosPanel,
     PropostaComparacao,
     PropostaAprovacaoPanel,
+    RotuloEnumPipe,
   ],
   templateUrl: './proposta-analise.html',
   styleUrl: './proposta-analise.css',
@@ -67,13 +66,10 @@ export class PropostaAnalise implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   proposta: PropostaOtimizacaoDetalhe | null = null;
-  salas: SalaResumoOtimizacao[] = [];
-  profissionais: ProfissionalResumoOtimizacao[] = [];
   dias: DiaProposta[] = [];
   salasSemana: SalaSemana[] = [];
   selecao: SelecaoExplicacao | null = null;
   itemEmEdicao: ItemPropostaAnalise | null = null;
-  demandaEmEdicao: DemandaNaoAlocadaAnalise | null = null;
   resultadoConversao: AprovarConverterPropostaResponse | null = null;
   loading = true;
   erro = '';
@@ -87,7 +83,7 @@ export class PropostaAnalise implements OnInit {
     const propostaId = this.route.snapshot.paramMap.get('propostaId');
     if (!propostaId) {
       this.loading = false;
-      this.erro = 'Proposta nao informada.';
+      this.erro = 'Proposta não informada.';
       return;
     }
     this.carregarProposta(propostaId);
@@ -96,15 +92,9 @@ export class PropostaAnalise implements OnInit {
   carregarProposta(propostaId: string): void {
     this.loading = true;
     this.erro = '';
-    forkJoin({
-      proposta: this.otimizacaoService.obterProposta(propostaId),
-      salas: this.otimizacaoService.listarSalas(),
-      profissionais: this.otimizacaoService.listarProfissionais(),
-    }).subscribe({
-      next: ({ proposta, salas, profissionais }) => {
+    this.otimizacaoService.obterProposta(propostaId).subscribe({
+      next: (proposta) => {
         this.proposta = proposta;
-        this.salas = salas;
-        this.profissionais = profissionais;
         this.dias = this.montarDias(proposta.periodo_inicio, proposta.periodo_fim);
         this.salasSemana = this.montarSalasSemana(proposta.itens, this.dias);
         this.selecionarPrimeiroRegistro();
@@ -113,7 +103,7 @@ export class PropostaAnalise implements OnInit {
       },
       error: (erro) => {
         this.loading = false;
-        this.erro = erro?.status === 404 ? 'Proposta nao encontrada.' : 'Nao foi possivel carregar a proposta.';
+        this.erro = erro?.status === 404 ? 'Proposta não encontrada.' : 'Não foi possível carregar a proposta.';
         this.cdr.detectChanges();
       },
     });
@@ -154,22 +144,11 @@ export class PropostaAnalise implements OnInit {
       return;
     }
     this.itemEmEdicao = item;
-    this.demandaEmEdicao = null;
     this.selecionarItem(item);
-  }
-
-  abrirInclusaoDemanda(demanda: DemandaNaoAlocadaAnalise): void {
-    if (!this.editavel) {
-      return;
-    }
-    this.itemEmEdicao = null;
-    this.demandaEmEdicao = demanda;
-    this.selecionarNaoAlocada(demanda);
   }
 
   fecharEditor(): void {
     this.itemEmEdicao = null;
-    this.demandaEmEdicao = null;
   }
 
   salvarAlteracao(alteracao: AlteracaoRevisaoPropostaRequest): void {
@@ -182,21 +161,21 @@ export class PropostaAnalise implements OnInit {
     this.otimizacaoService.revisarProposta(this.proposta.id, {
       versao_base_id: this.versaoCorrente.id,
       justificativa_geral: alteracao.justificativa,
-      resumo_alteracoes: `Revisao manual: ${alteracao.tipo_alteracao}`,
+      resumo_alteracoes: `Revisão manual: ${alteracao.tipo_alteracao}`,
       alteracoes: [alteracao],
     }).subscribe({
       next: (resposta) => {
         this.processandoRevisao = false;
         this.atualizarProposta(resposta.proposta);
-        this.mensagemAcao = `Versao ${resposta.nova_versao.numero_versao} criada.`;
+        this.mensagemAcao = `Versão ${resposta.nova_versao.numero_versao} criada.`;
         this.fecharEditor();
         this.cdr.detectChanges();
       },
       error: (erro) => {
         this.processandoRevisao = false;
         this.erroAcao = erro?.status === 409
-          ? 'A proposta mudou ou nao aceita revisao neste estado. Recarregue antes de salvar.'
-          : (erro?.error?.detail || 'Nao foi possivel criar a nova versao.');
+          ? 'A proposta mudou ou não aceita revisão neste estado. Recarregue antes de salvar.'
+          : (erro?.error?.detail || 'Não foi possível criar a nova versão.');
         this.cdr.detectChanges();
       },
     });
@@ -224,8 +203,8 @@ export class PropostaAnalise implements OnInit {
       error: (erro) => {
         this.processandoAprovacao = false;
         this.erroAcao = erro?.status === 409
-          ? (erro?.error?.detail || 'A aprovacao foi bloqueada pelo backend.')
-          : 'Nao foi possivel aprovar e criar a agenda oficial.';
+          ? (erro?.error?.detail || 'A aprovação foi bloqueada pelo backend.')
+          : 'Não foi possível aprovar e criar a agenda oficial.';
         this.cdr.detectChanges();
       },
     });
@@ -284,14 +263,35 @@ export class PropostaAnalise implements OnInit {
     if (typeof valor === 'number') {
       return Number.isInteger(valor) ? String(valor) : valor.toFixed(2);
     }
+    const resultados: Record<string, string> = {
+      OPTIMAL: 'Solução ótima',
+      FEASIBLE: 'Solução viável',
+      INFEASIBLE: 'Sem solução viável',
+      UNKNOWN: 'Resultado inconclusivo',
+    };
+    if (typeof valor === 'string' && resultados[valor]) return resultados[valor];
     return String(valor);
   }
 
-  metricasEntries(): Array<{ chave: string; valor: unknown }> {
+  metricasEntries(): Array<{ chave: string; rotulo: string; valor: unknown }> {
     if (!this.proposta) {
       return [];
     }
-    return Object.entries(this.proposta.metricas_json || {}).map(([chave, valor]) => ({ chave, valor }));
+    const rotulos: Array<[string, string]> = [
+      ['total_demandas', 'Demandas analisadas'],
+      ['total_demandas_alocadas', 'Cirurgias alocadas'],
+      ['total_demandas_nao_alocadas', 'Cirurgias não alocadas'],
+      ['total_candidatos', 'Possibilidades avaliadas'],
+      ['total_constraints', 'Restrições avaliadas'],
+      ['taxa_ocupacao_salas_percentual', 'Ocupação das salas (%)'],
+      ['tempo_execucao_segundos', 'Tempo de execução (s)'],
+      ['pontuacao_total_escore', 'Pontuação da proposta'],
+      ['status_solver_bruto', 'Resultado do otimizador'],
+    ];
+    const metricas = this.proposta.metricas_json || {};
+    return rotulos
+      .filter(([chave]) => metricas[chave] !== undefined)
+      .map(([chave, rotulo]) => ({ chave, rotulo, valor: metricas[chave] }));
   }
 
   trackByDia(index: number, dia: DiaProposta): string {

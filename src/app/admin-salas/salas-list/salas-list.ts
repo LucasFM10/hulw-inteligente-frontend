@@ -8,11 +8,12 @@ import { SalasService } from '../salas.service';
 import { SalaCirurgica, SalaCirurgicaCreate, SalaCirurgicaUpdate } from '../sala';
 
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 
 @Component({
   selector: 'app-salas-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, AdminSidebarComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, AdminSidebarComponent, RotuloEnumPipe],
   templateUrl: './salas-list.html',
   styleUrl: './salas-list.css',
 })

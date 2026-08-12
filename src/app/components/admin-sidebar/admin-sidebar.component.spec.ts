@@ -60,8 +60,8 @@ describe('AdminSidebarComponent', () => {
     const textosEsperados = [
       'Dashboard',
       'Agenda Cirúrgica',
-      'Mapa Cirurgico',
-      'Otimizacao',
+      'Mapa Cirúrgico',
+      'Otimização',
       'Salas Cirúrgicas',
       'Equipamentos',
       'Materiais',

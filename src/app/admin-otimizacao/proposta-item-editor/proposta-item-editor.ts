@@ -5,8 +5,7 @@ import {
   AlteracaoRevisaoPropostaRequest,
   DemandaNaoAlocadaAnalise,
   ItemPropostaAnalise,
-  ProfissionalResumoOtimizacao,
-  SalaResumoOtimizacao,
+  MotivoNaoAlocacaoProposta,
   TipoAlteracaoProposta,
 } from '../otimizacao.models';
 
@@ -20,45 +19,41 @@ export class PropostaItemEditor implements OnChanges {
   private readonly fb = inject(FormBuilder);
 
   @Input() item: ItemPropostaAnalise | null = null;
-  @Input() demanda: DemandaNaoAlocadaAnalise | null = null;
-  @Input() salas: SalaResumoOtimizacao[] = [];
-  @Input() profissionais: ProfissionalResumoOtimizacao[] = [];
+  @Input() demandasNaoAlocadas: DemandaNaoAlocadaAnalise[] = [];
   @Input() processando = false;
   @Input() editavel = false;
   @Output() salvar = new EventEmitter<AlteracaoRevisaoPropostaRequest>();
   @Output() cancelar = new EventEmitter<void>();
 
   readonly tiposItem: Array<{ valor: TipoAlteracaoProposta; label: string }> = [
-    { valor: 'ALTERAR_SALA', label: 'Sala' },
-    { valor: 'ALTERAR_DATA', label: 'Data' },
-    { valor: 'ALTERAR_HORARIO', label: 'Horario' },
-    { valor: 'ALTERAR_ORDEM', label: 'Ordem' },
-    { valor: 'ALTERAR_CIRURGIAO', label: 'Cirurgiao' },
-    { valor: 'REMOVER_ITEM', label: 'Nao alocada' },
+    { valor: 'ALTERAR_HORARIO', label: 'Ajustar horário' },
+    { valor: 'SUBSTITUIR_ITEM', label: 'Substituir cirurgia' },
+    { valor: 'REMOVER_ITEM', label: 'Remover da proposta' },
+  ];
+
+  readonly motivosRemocao: Array<{ valor: MotivoNaoAlocacaoProposta; label: string }> = [
+    { valor: 'INDISPONIBILIDADE_CIRURGIAO', label: 'Cirurgião indisponível' },
+    { valor: 'INDISPONIBILIDADE_SALA', label: 'Sala indisponível' },
+    { valor: 'INDISPONIBILIDADE_EQUIPAMENTO', label: 'Equipamento indisponível' },
+    { valor: 'INCOMPATIBILIDADE_RECURSO', label: 'Recurso incompatível' },
+    { valor: 'RESTRICAO_DATA', label: 'Restrição de data' },
+    { valor: 'OUTRO', label: 'Outro motivo' },
   ];
 
   readonly form = this.fb.group({
     tipo_alteracao: this.fb.control<TipoAlteracaoProposta>('ALTERAR_HORARIO', { nonNullable: true }),
-    sala_id: this.fb.control<string | null>(null),
-    data: this.fb.control<string | null>(null),
-    turno: this.fb.control<string | null>(null),
+    entrada_fila_id: this.fb.control<string | null>(null),
     horario_inicio: this.fb.control<string | null>(null),
     horario_fim: this.fb.control<string | null>(null),
-    ordem: this.fb.control<number | null>(null),
-    cirurgiao_principal_id: this.fb.control<string | null>(null),
-    retornar_para_nao_alocadas: this.fb.control(false, { nonNullable: true }),
-    detalhe_nao_alocacao: this.fb.control<string | null>(null),
-    justificativa: this.fb.control('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)] }),
+    motivo_nao_alocacao: this.fb.control<MotivoNaoAlocacaoProposta>('INDISPONIBILIDADE_CIRURGIAO', { nonNullable: true }),
+    justificativa: this.fb.control('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)],
+    }),
   });
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['item'] || changes['demanda']) {
-      this.preencherFormulario();
-    }
-  }
-
-  get modoInclusao(): boolean {
-    return !!this.demanda && !this.item;
+    if (changes['item']) this.preencherFormulario();
   }
 
   get justificativaLength(): number {
@@ -66,101 +61,64 @@ export class PropostaItemEditor implements OnChanges {
   }
 
   tipoAtual(): TipoAlteracaoProposta {
-    return this.modoInclusao ? 'ADICIONAR_ITEM' : this.form.controls.tipo_alteracao.value;
+    return this.form.controls.tipo_alteracao.value;
   }
 
   enviar(): void {
-    if (!this.editavel || this.processando) {
-      return;
-    }
+    if (!this.item || !this.editavel || this.processando) return;
     this.aplicarValidadoresObrigatorios();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const valor = this.form.getRawValue();
-    const tipo = this.tipoAtual();
     const payload: AlteracaoRevisaoPropostaRequest = {
-      tipo_alteracao: tipo,
+      tipo_alteracao: valor.tipo_alteracao,
       justificativa: valor.justificativa.trim(),
-      item_proposta_id: this.item?.id ?? null,
-      entrada_fila_id: this.demanda?.entrada_fila_id ?? null,
+      item_proposta_id: this.item.id,
     };
-    if (tipo === 'ALTERAR_SALA' || tipo === 'ADICIONAR_ITEM') {
-      payload.sala_id = valor.sala_id;
-    }
-    if (tipo === 'ALTERAR_DATA' || tipo === 'ADICIONAR_ITEM') {
-      payload.data = valor.data;
-    }
-    if (tipo === 'ALTERAR_HORARIO' || tipo === 'ADICIONAR_ITEM') {
+    if (valor.tipo_alteracao === 'ALTERAR_HORARIO') {
       payload.horario_inicio = valor.horario_inicio;
       payload.horario_fim = valor.horario_fim;
-      payload.turno = valor.turno || null;
     }
-    if (tipo === 'ALTERAR_ORDEM' || tipo === 'ADICIONAR_ITEM') {
-      payload.ordem = valor.ordem;
-    }
-    if (tipo === 'ALTERAR_CIRURGIAO' || tipo === 'ADICIONAR_ITEM') {
-      payload.cirurgiao_principal_id = valor.cirurgiao_principal_id;
-    }
-    if (tipo === 'REMOVER_ITEM') {
-      payload.retornar_para_nao_alocadas = valor.retornar_para_nao_alocadas;
+    if (valor.tipo_alteracao === 'SUBSTITUIR_ITEM') {
+      payload.entrada_fila_id = valor.entrada_fila_id;
       payload.motivo_nao_alocacao = 'OUTRO';
-      payload.detalhe_nao_alocacao = valor.detalhe_nao_alocacao || valor.justificativa;
+      payload.detalhe_nao_alocacao = valor.justificativa.trim();
+    }
+    if (valor.tipo_alteracao === 'REMOVER_ITEM') {
+      payload.retornar_para_nao_alocadas = true;
+      payload.motivo_nao_alocacao = valor.motivo_nao_alocacao;
+      payload.detalhe_nao_alocacao = valor.justificativa.trim();
     }
     this.salvar.emit(payload);
   }
 
   private preencherFormulario(): void {
-    const item = this.item;
     this.form.reset({
-      tipo_alteracao: this.modoInclusao ? 'ADICIONAR_ITEM' : 'ALTERAR_HORARIO',
-      sala_id: item?.sala_id ?? null,
-      data: item?.data ?? null,
-      turno: item?.turno ?? null,
-      horario_inicio: item?.horario_inicio ?? null,
-      horario_fim: item?.horario_fim ?? null,
-      ordem: item?.ordem ?? 1,
-      cirurgiao_principal_id: item?.cirurgiao_principal_id ?? null,
-      retornar_para_nao_alocadas: false,
-      detalhe_nao_alocacao: null,
+      tipo_alteracao: 'ALTERAR_HORARIO',
+      entrada_fila_id: null,
+      horario_inicio: this.item?.horario_inicio ?? null,
+      horario_fim: this.item?.horario_fim ?? null,
+      motivo_nao_alocacao: 'INDISPONIBILIDADE_CIRURGIAO',
       justificativa: '',
     });
   }
 
   private aplicarValidadoresObrigatorios(): void {
-    const tipo = this.tipoAtual();
-    this.limparObrigatorios();
-    if (tipo === 'ALTERAR_SALA' || tipo === 'ADICIONAR_ITEM') {
-      this.form.controls.sala_id.addValidators(Validators.required);
+    const substituta = this.form.controls.entrada_fila_id;
+    const inicio = this.form.controls.horario_inicio;
+    const fim = this.form.controls.horario_fim;
+    substituta.clearValidators();
+    inicio.clearValidators();
+    fim.clearValidators();
+    if (this.tipoAtual() === 'SUBSTITUIR_ITEM') substituta.addValidators(Validators.required);
+    if (this.tipoAtual() === 'ALTERAR_HORARIO') {
+      inicio.addValidators(Validators.required);
+      fim.addValidators(Validators.required);
     }
-    if (tipo === 'ALTERAR_DATA' || tipo === 'ADICIONAR_ITEM') {
-      this.form.controls.data.addValidators(Validators.required);
-    }
-    if (tipo === 'ALTERAR_HORARIO' || tipo === 'ADICIONAR_ITEM') {
-      this.form.controls.horario_inicio.addValidators(Validators.required);
-      this.form.controls.horario_fim.addValidators(Validators.required);
-    }
-    if (tipo === 'ALTERAR_ORDEM' || tipo === 'ADICIONAR_ITEM') {
-      this.form.controls.ordem.addValidators([Validators.required, Validators.min(1)]);
-    }
-    if (tipo === 'ALTERAR_CIRURGIAO' || tipo === 'ADICIONAR_ITEM') {
-      this.form.controls.cirurgiao_principal_id.addValidators(Validators.required);
-    }
-    this.form.updateValueAndValidity();
-  }
-
-  private limparObrigatorios(): void {
-    for (const controle of [
-      this.form.controls.sala_id,
-      this.form.controls.data,
-      this.form.controls.horario_inicio,
-      this.form.controls.horario_fim,
-      this.form.controls.ordem,
-      this.form.controls.cirurgiao_principal_id,
-    ]) {
-      controle.clearValidators();
-      controle.updateValueAndValidity({ emitEvent: false });
-    }
+    substituta.updateValueAndValidity({ emitEvent: false });
+    inicio.updateValueAndValidity({ emitEvent: false });
+    fim.updateValueAndValidity({ emitEvent: false });
   }
 }

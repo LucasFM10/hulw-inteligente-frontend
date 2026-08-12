@@ -93,7 +93,7 @@
                     {{ sala.codigo || '-' }}
                   </td>
                   <td class="py-4 px-4 text-slate-600">
-                    {{ sala.tipo_sala || '-' }}
+                    {{ sala.tipo_sala | rotuloEnum }}
                   </td>
                   <td class="py-4 px-4 text-slate-600">
                     {{ sala.bloco_cirurgico || '-' }}

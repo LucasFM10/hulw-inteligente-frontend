@@ -3,7 +3,7 @@
     <header class="flex items-start justify-between border-b border-slate-200 px-5 py-4">
       <div>
         <h2 id="titulo-bate-mapa" class="text-lg font-bold text-slate-900">Resumo do Bate Mapa</h2>
-        <p class="text-sm text-slate-600">Versao {{ resumo.versao_inicial }} → {{ resumo.versao_aprovada }} · {{ resumo.quantidade_alteracoes }} alteracao(oes)</p>
+        <p class="text-sm text-slate-600">Versão {{ resumo.versao_inicial }} → {{ resumo.versao_aprovada }} · {{ resumo.quantidade_alteracoes }} alteração(ões)</p>
       </div>
       <button type="button" (click)="fechar.emit()" class="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Fechar resumo">×</button>
     </header>
@@ -12,7 +12,7 @@
         <div class="border-l-2 border-sky-500 pl-3"><dt class="text-xs text-slate-500">Versoes</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.quantidade_versoes }}</dd></div>
         <div class="border-l-2 border-sky-500 pl-3"><dt class="text-xs text-slate-500">Alteracoes</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.quantidade_alteracoes }}</dd></div>
         <div class="border-l-2 border-emerald-500 pl-3"><dt class="text-xs text-slate-500">Conflitos resolvidos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.conflitos_resolvidos }}</dd></div>
-        <div class="border-l-2 border-amber-500 pl-3"><dt class="text-xs text-slate-500">Alertas aceitos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.alertas_aceitos ? 'Sim' : 'Nao' }}</dd></div>
+        <div class="border-l-2 border-amber-500 pl-3"><dt class="text-xs text-slate-500">Alertas aceitos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.alertas_aceitos ? 'Sim' : 'Não' }}</dd></div>
       </dl>
 
       <section class="mt-6">
@@ -27,10 +27,10 @@
         </div>
         <div class="mt-3 overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-3 py-2">Versao</th><th class="px-3 py-2">Tipo</th><th class="px-3 py-2">Demanda</th><th class="px-3 py-2">Campo</th><th class="px-3 py-2">Justificativa</th><th class="px-3 py-2">Data</th></tr></thead>
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-3 py-2">Versão</th><th class="px-3 py-2">Tipo</th><th class="px-3 py-2">Demanda</th><th class="px-3 py-2">Campo</th><th class="px-3 py-2">Justificativa</th><th class="px-3 py-2">Data</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
-              <tr *ngFor="let alteracao of alteracoesFiltradas"><td class="px-3 py-3 font-semibold">{{ alteracao.versao }}</td><td class="px-3 py-3">{{ alteracao.grupo }}</td><td class="px-3 py-3 font-mono text-xs">{{ alteracao.demanda_rotulo || '-' }}</td><td class="px-3 py-3">{{ alteracao.campo || '-' }}</td><td class="max-w-md px-3 py-3">{{ alteracao.justificativa }}</td><td class="px-3 py-3 whitespace-nowrap">{{ alteracao.alterado_em | date:'dd/MM/yyyy HH:mm' }}</td></tr>
-              <tr *ngIf="!alteracoesFiltradas.length"><td colspan="6" class="px-3 py-8 text-center text-slate-500">Nenhuma alteracao para este filtro.</td></tr>
+              <tr *ngFor="let alteracao of alteracoesFiltradas"><td class="px-3 py-3 font-semibold">{{ alteracao.versao }}</td><td class="px-3 py-3">{{ alteracao.grupo | rotuloEnum }}</td><td class="px-3 py-3 font-mono text-xs">{{ alteracao.demanda_rotulo || '-' }}</td><td class="px-3 py-3">{{ (alteracao.campo | rotuloEnum) || '-' }}</td><td class="max-w-md px-3 py-3">{{ alteracao.justificativa }}</td><td class="px-3 py-3 whitespace-nowrap">{{ alteracao.alterado_em | date:'dd/MM/yyyy HH:mm' }}</td></tr>
+              <tr *ngIf="!alteracoesFiltradas.length"><td colspan="6" class="px-3 py-8 text-center text-slate-500">Nenhuma alteração para este filtro.</td></tr>
             </tbody>
           </table>
         </div>
@@ -43,7 +43,7 @@
             <span class="absolute -left-[1.43rem] top-1 h-2 w-2 rounded-full bg-sky-700"></span>
             <p class="font-semibold text-slate-900">{{ evento.titulo }}</p>
             <p class="text-slate-700">{{ evento.descricao }}</p>
-            <p class="text-xs text-slate-500">{{ evento.ocorrido_em | date:'dd/MM/yyyy HH:mm' }} · {{ evento.autor || 'Autor nao informado' }}</p>
+            <p class="text-xs text-slate-500">{{ evento.ocorrido_em | date:'dd/MM/yyyy HH:mm' }} · {{ evento.autor || 'Autor não informado' }}</p>
           </li>
         </ol>
       </section>

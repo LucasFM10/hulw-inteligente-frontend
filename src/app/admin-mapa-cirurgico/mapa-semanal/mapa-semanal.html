@@ -1,11 +1,11 @@
-<section class="overflow-x-auto" aria-label="Programacao semanal">
+<section class="overflow-x-auto" aria-label="Programação semanal">
   <div class="grid min-w-[112rem] grid-cols-7 divide-x divide-slate-200 bg-white">
     <section *ngFor="let dia of dias" class="min-w-64">
       <button type="button" (click)="abrirDia.emit(dia.data)" class="sticky top-0 z-10 w-full border-b border-slate-200 bg-slate-100 px-3 py-3 text-left hover:bg-slate-200 print:bg-white">
         <span class="block text-sm font-bold text-slate-900">{{ dia.dia_semana | titlecase }}</span>
         <span class="block text-xs text-slate-600">{{ dia.data | date:'dd/MM':'UTC' }} · {{ dia.total_itens }} cirurgia(s)</span>
       </button>
-      <div *ngIf="!dia.possui_programacao" class="px-3 py-10 text-center text-xs text-slate-500">Sem programacao</div>
+      <div *ngIf="!dia.possui_programacao" class="px-3 py-10 text-center text-xs text-slate-500">Sem programação</div>
       <ng-container *ngFor="let area of dia.areas">
         <h3 class="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase text-slate-600">{{ area.nome }}</h3>
         <ng-container *ngFor="let sala of area.salas">
@@ -24,7 +24,7 @@
               <span class="mt-1 block text-sm font-semibold text-slate-900">{{ item.procedimento }}</span>
               <span class="mt-1 block text-xs text-slate-600">{{ item.demanda_rotulo }}</span>
               <span class="mt-1 block text-xs text-slate-500">{{ item.cirurgiao }}</span>
-              <span class="mt-2 block text-xs font-medium text-slate-700">{{ item.prontidao }}</span>
+              <span class="mt-2 block text-xs font-medium text-slate-700">{{ item.prontidao | rotuloEnum }}</span>
             </button>
           </ng-container>
         </ng-container>

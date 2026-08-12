@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import { MapaCirurgicoDia, MapaCirurgicoItem } from '../mapa-cirurgico.models';
 
 @Component({
   selector: 'app-mapa-diario',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RotuloEnumPipe],
   templateUrl: './mapa-diario.html',
 })
 export class MapaDiario {

@@ -1,12 +1,12 @@
-<form (ngSubmit)="confirmar()" class="border-y border-slate-200 bg-white px-4 py-4 print:hidden" aria-label="Filtros do mapa cirurgico">
-  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-8">
+<form (ngSubmit)="confirmar()" class="border-y border-slate-200 bg-white px-4 py-4 print:hidden" aria-label="Filtros do mapa cirúrgico">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">
     <label class="text-xs font-medium text-slate-600">Agenda
       <select [(ngModel)]="rascunho.agenda_id" name="agenda_id" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
         <option value="">Todas</option>
         <option *ngFor="let agenda of mapa.agendas" [value]="agenda.id">{{ agenda.especialidade }} {{ agenda.mes }}/{{ agenda.ano }}</option>
       </select>
     </label>
-    <label class="text-xs font-medium text-slate-600">Area
+    <label class="text-xs font-medium text-slate-600">Área
       <select [(ngModel)]="rascunho.area" name="area" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
         <option value="">Todas</option>
         <option *ngFor="let area of mapa.areas_disponiveis" [value]="area">{{ area }}</option>
@@ -24,31 +24,25 @@
         <option *ngFor="let opcao of mapa.especialidades_disponiveis" [value]="opcao.id">{{ opcao.nome }}</option>
       </select>
     </label>
-    <label class="text-xs font-medium text-slate-600">Cirurgiao
+    <label class="text-xs font-medium text-slate-600">Cirurgião
       <select [(ngModel)]="rascunho.cirurgiao_id" name="cirurgiao_id" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
         <option value="">Todos</option>
         <option *ngFor="let opcao of mapa.cirurgioes_disponiveis" [value]="opcao.id">{{ opcao.nome }}</option>
-      </select>
-    </label>
-    <label class="text-xs font-medium text-slate-600">Turno
-      <select [(ngModel)]="rascunho.turno" name="turno" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
-        <option value="">Todos</option>
-        <option *ngFor="let turno of mapa.turnos_disponiveis" [value]="turno">{{ turno }}</option>
       </select>
     </label>
     <label class="text-xs font-medium text-slate-600">Status
       <select [(ngModel)]="rascunho.status" name="status" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
         <option value="">Todos</option>
         <option value="PRE_AGENDADO">Pre-agendado</option>
-        <option value="AGUARDANDO_CONFIRMACAO">Aguardando confirmacao</option>
+        <option value="AGUARDANDO_CONFIRMACAO">Aguardando confirmação</option>
         <option value="CIRURGIA_AGENDADA">Cirurgia agendada</option>
         <option value="CIRURGIA_CANCELADA">Cancelada</option>
       </select>
     </label>
-    <label class="text-xs font-medium text-slate-600">Prontidao
+    <label class="text-xs font-medium text-slate-600">Prontidão
       <select [(ngModel)]="rascunho.prontidao" name="prontidao" class="mt-1 w-full rounded-md border-slate-300 bg-white text-sm">
         <option value="">Todas</option>
-        <option value="NAO_AVALIADO">Nao avaliado</option>
+        <option value="NAO_AVALIADO">Não avaliado</option>
         <option value="PENDENTE">Pendente</option>
         <option value="PRONTO">Pronto</option>
         <option value="IMPEDIMENTO">Impedimento</option>

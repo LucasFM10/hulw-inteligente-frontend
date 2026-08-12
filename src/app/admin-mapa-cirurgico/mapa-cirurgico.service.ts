@@ -49,7 +49,6 @@ export class MapaCirurgicoService {
       ['sala_id', filtros.sala_id],
       ['especialidade_id', filtros.especialidade_id],
       ['cirurgiao_id', filtros.cirurgiao_id],
-      ['turno', filtros.turno],
       ['status', filtros.status],
       ['prontidao', filtros.prontidao],
     ];

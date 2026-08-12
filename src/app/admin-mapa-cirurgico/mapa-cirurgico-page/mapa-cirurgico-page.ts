@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import { MapaDiario } from '../mapa-diario/mapa-diario';
 import { MapaFiltros, filtrosVazios } from '../mapa-filtros/mapa-filtros';
 import { MapaItemDetalhes } from '../mapa-item-detalhes/mapa-item-detalhes';
@@ -18,7 +19,7 @@ import { ResumoBateMapaPanel } from '../resumo-bate-mapa/resumo-bate-mapa';
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, AdminSidebarComponent, MapaFiltros,
-    MapaDiario, MapaSemanal, MapaItemDetalhes, ResumoBateMapaPanel,
+    MapaDiario, MapaSemanal, MapaItemDetalhes, ResumoBateMapaPanel, RotuloEnumPipe,
   ],
   templateUrl: './mapa-cirurgico-page.html',
   styleUrl: './mapa-cirurgico-page.css',
@@ -56,7 +57,6 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
         sala_id: params.get('sala_id') || '',
         especialidade_id: params.get('especialidade_id') || '',
         cirurgiao_id: params.get('cirurgiao_id') || '',
-        turno: params.get('turno') || '',
         status: params.get('status') || '',
         prontidao: params.get('prontidao') || '',
         somente_alertas: params.get('somente_alertas') === 'true',
@@ -81,7 +81,7 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
       error: erro => {
         this.mapa = null;
         this.carregando = false;
-        this.erro = this.mensagemErro(erro, 'Nao foi possivel carregar o mapa cirurgico.');
+        this.erro = this.mensagemErro(erro, 'Não foi possível carregar o mapa cirúrgico.');
         this.cdr.detectChanges();
       },
     });
@@ -136,7 +136,7 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
       },
       error: erro => {
         this.carregandoExplicacao = false;
-        this.erroExplicacao = this.mensagemErro(erro, 'Explicacao indisponivel.');
+        this.erroExplicacao = this.mensagemErro(erro, 'Explicação indisponível.');
         this.cdr.detectChanges();
       },
     });
@@ -151,7 +151,7 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
     const agenda = this.mapa?.agendas.find(a => a.id === this.filtros.agenda_id && !!a.proposta_origem_id)
       || this.mapa?.agendas.find(a => !!a.proposta_origem_id);
     if (!agenda) {
-      this.erro = 'O periodo selecionado nao possui agenda convertida com historico de Bate Mapa.';
+      this.erro = 'O período selecionado não possui agenda convertida com histórico de Bate Mapa.';
       return;
     }
     this.carregandoBateMapa = true;
@@ -181,7 +181,7 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
       },
       error: erro => {
         this.exportando = null;
-        this.erro = this.mensagemErro(erro, `Nao foi possivel exportar ${formato.toUpperCase()}.`);
+        this.erro = this.mensagemErro(erro, `Não foi possível exportar ${formato.toUpperCase()}.`);
         this.cdr.detectChanges();
       },
     });
@@ -217,7 +217,6 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
       sala_id: filtros.sala_id || null,
       especialidade_id: filtros.especialidade_id || null,
       cirurgiao_id: filtros.cirurgiao_id || null,
-      turno: filtros.turno || null,
       status: filtros.status || null,
       prontidao: filtros.prontidao || null,
       somente_alertas: filtros.somente_alertas || null,
@@ -240,7 +239,7 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
     if (erro instanceof HttpErrorResponse) {
       const detalhe: unknown = erro.error?.detail;
       if (typeof detalhe === 'string') return detalhe;
-      if (erro.status === 401 || erro.status === 403) return 'Voce nao possui permissao para consultar este mapa.';
+      if (erro.status === 401 || erro.status === 403) return 'Você não possui permissão para consultar este mapa.';
     }
     return padrao;
   }

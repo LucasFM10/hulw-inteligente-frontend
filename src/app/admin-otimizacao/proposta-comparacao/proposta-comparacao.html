@@ -1,21 +1,21 @@
-<section class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+<section class="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
   <div class="border-b border-slate-200 bg-slate-50 px-4 py-3">
-    <p class="text-sm font-semibold text-slate-900">Comparacao de versoes</p>
+    <p class="text-sm font-semibold text-slate-900">Comparação de versões</p>
   </div>
-  <form class="grid grid-cols-1 gap-3 p-4 md:grid-cols-[1fr_1fr_auto]" [formGroup]="form" (ngSubmit)="comparar()">
-    <label class="grid gap-1 text-sm">
+  <form class="grid grid-cols-1 gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" [formGroup]="form" (ngSubmit)="comparar()">
+    <label class="grid min-w-0 gap-1 text-sm">
       <span class="font-medium text-slate-700">Antes</span>
-      <select formControlName="versao_origem_id" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
-        <option *ngFor="let versao of proposta?.versoes || []; trackBy: trackByVersao" [value]="versao.id">v{{ versao.numero_versao }} - {{ versao.origem }}</option>
+      <select formControlName="versao_origem_id" class="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option *ngFor="let versao of proposta?.versoes || []; trackBy: trackByVersao" [value]="versao.id">v{{ versao.numero_versao }} - {{ versao.origem | rotuloEnum }}</option>
       </select>
     </label>
-    <label class="grid gap-1 text-sm">
+    <label class="grid min-w-0 gap-1 text-sm">
       <span class="font-medium text-slate-700">Depois</span>
-      <select formControlName="versao_destino_id" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
-        <option *ngFor="let versao of proposta?.versoes || []; trackBy: trackByVersao" [value]="versao.id">v{{ versao.numero_versao }} - {{ versao.origem }}</option>
+      <select formControlName="versao_destino_id" class="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option *ngFor="let versao of proposta?.versoes || []; trackBy: trackByVersao" [value]="versao.id">v{{ versao.numero_versao }} - {{ versao.origem | rotuloEnum }}</option>
       </select>
     </label>
-    <button type="submit" class="self-end rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50" [disabled]="carregando">
+    <button type="submit" class="self-end rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" [disabled]="carregando">
       {{ carregando ? 'Comparando...' : 'Comparar' }}
     </button>
   </form>
@@ -23,37 +23,26 @@
   <div *ngIf="erro" class="mx-4 mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ erro }}</div>
 
   <div *ngIf="comparacao" class="border-t border-slate-100 p-4">
-    <div class="grid grid-cols-1 gap-3 text-sm md:grid-cols-4">
-      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Antes</span><strong>v{{ comparacao.versao_origem.numero_versao }}</strong></div>
-      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Depois</span><strong>v{{ comparacao.versao_destino.numero_versao }}</strong></div>
-      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Bloqueantes</span><strong>{{ comparacao.bloqueantes }}</strong></div>
-      <div class="rounded-md bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Alertas</span><strong>{{ comparacao.alertas }}</strong></div>
-    </div>
+    <dl class="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
+      <div class="rounded-md bg-slate-50 px-3 py-2"><dt class="text-xs text-slate-500">Antes</dt><dd class="font-semibold">v{{ comparacao.versao_origem.numero_versao }}</dd></div>
+      <div class="rounded-md bg-slate-50 px-3 py-2"><dt class="text-xs text-slate-500">Depois</dt><dd class="font-semibold">v{{ comparacao.versao_destino.numero_versao }}</dd></div>
+      <div class="rounded-md bg-slate-50 px-3 py-2"><dt class="text-xs text-slate-500">Bloqueantes</dt><dd class="font-semibold">{{ comparacao.bloqueantes }}</dd></div>
+      <div class="rounded-md bg-slate-50 px-3 py-2"><dt class="text-xs text-slate-500">Alertas</dt><dd class="font-semibold">{{ comparacao.alertas }}</dd></div>
+    </dl>
 
-    <div class="mt-4 overflow-x-auto">
-      <table class="min-w-[860px] w-full text-left">
-        <thead class="text-xs font-semibold uppercase text-slate-500">
-          <tr class="border-b border-slate-200">
-            <th class="px-3 py-2">Tipo</th>
-            <th class="px-3 py-2">Campo</th>
-            <th class="px-3 py-2">Antes</th>
-            <th class="px-3 py-2">Depois</th>
-            <th class="px-3 py-2">Justificativa</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 text-sm">
-          <tr *ngIf="comparacao.diferencas.length === 0">
-            <td colspan="5" class="px-3 py-6 text-center text-slate-500">Sem diferencas registradas no intervalo.</td>
-          </tr>
-          <tr *ngFor="let diferenca of comparacao.diferencas; trackBy: trackByDiferenca">
-            <td class="px-3 py-3 font-medium text-slate-900">{{ diferenca.tipo }}</td>
-            <td class="px-3 py-3 text-slate-700">{{ diferenca.campo_alterado || diferenca.tipo_alteracao }}</td>
-            <td class="px-3 py-3 text-xs text-slate-600">{{ valorResumo(diferenca.valor_anterior) }}</td>
-            <td class="px-3 py-3 text-xs text-slate-600">{{ valorResumo(diferenca.valor_novo) }}</td>
-            <td class="px-3 py-3 text-slate-700">{{ diferenca.justificativa }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="mt-4 space-y-3">
+      <p *ngIf="comparacao.diferencas.length === 0" class="py-5 text-center text-sm text-slate-500">Sem diferenças registradas no intervalo.</p>
+      <article *ngFor="let diferenca of comparacao.diferencas; trackBy: trackByDiferenca" class="rounded-md border border-slate-200 p-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm font-semibold text-slate-900">{{ tituloDiferenca(diferenca) }}</h3>
+          <span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ diferenca.tipo | rotuloEnum }}</span>
+        </div>
+        <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div class="min-w-0 border-l-2 border-slate-300 pl-3"><p class="text-xs text-slate-500">Antes</p><p class="mt-1 break-words text-sm text-slate-700">{{ valorResumo(diferenca.valor_anterior, diferenca.campo_alterado) }}</p></div>
+          <div class="min-w-0 border-l-2 border-emerald-500 pl-3"><p class="text-xs text-slate-500">Depois</p><p class="mt-1 break-words text-sm text-slate-700">{{ valorResumo(diferenca.valor_novo, diferenca.campo_alterado) }}</p></div>
+        </div>
+        <p class="mt-3 break-words text-sm text-slate-600"><span class="font-medium text-slate-700">Justificativa:</span> {{ diferenca.justificativa }}</p>
+      </article>
     </div>
   </div>
 </section>

@@ -6,20 +6,20 @@
         <div class="mx-auto flex max-w-[100rem] flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl font-bold text-slate-900">Mapa Cirurgico</h1>
-              <span class="rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800 ring-1 ring-inset ring-emerald-600/20">Programacao oficial</span>
+              <h1 class="text-2xl font-bold text-slate-900">Mapa Cirúrgico</h1>
+              <span class="rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800 ring-1 ring-inset ring-emerald-600/20">Programação oficial</span>
             </div>
-            <p class="mt-1 text-sm text-slate-600">{{ mapa ? formatarPeriodo() : 'Consulta operacional diaria e semanal' }}</p>
+            <p class="mt-1 text-sm text-slate-600">{{ mapa ? formatarPeriodo() : 'Consulta operacional diária e semanal' }}</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 print:hidden">
-            <div class="inline-flex rounded-md border border-slate-300 bg-white p-0.5" aria-label="Modo de visualizacao">
-              <button type="button" (click)="alternarModo('diario')" class="rounded px-3 py-1.5 text-sm font-medium" [ngClass]="modo === 'diario' ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate-100'">Diario</button>
+            <div class="inline-flex rounded-md border border-slate-300 bg-white p-0.5" aria-label="Modo de visualização">
+              <button type="button" (click)="alternarModo('diario')" class="rounded px-3 py-1.5 text-sm font-medium" [ngClass]="modo === 'diario' ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate-100'">Diário</button>
               <button type="button" (click)="alternarModo('semanal')" class="rounded px-3 py-1.5 text-sm font-medium" [ngClass]="modo === 'semanal' ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate-100'">Semanal</button>
             </div>
             <button type="button" (click)="navegar(-1)" class="rounded-md border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-100" [attr.aria-label]="modo === 'diario' ? 'Dia anterior' : 'Semana anterior'" title="Anterior">←</button>
-            <input type="date" [ngModel]="dataSelecionada" (ngModelChange)="selecionarData($event)" class="rounded-md border-slate-300 text-sm" aria-label="Data de referencia">
-            <button type="button" (click)="navegar(1)" class="rounded-md border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-100" [attr.aria-label]="modo === 'diario' ? 'Dia seguinte' : 'Semana seguinte'" title="Proximo">→</button>
+            <input type="date" [ngModel]="dataSelecionada" (ngModelChange)="selecionarData($event)" class="rounded-md border-slate-300 text-sm" aria-label="Data de referência">
+            <button type="button" (click)="navegar(1)" class="rounded-md border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-100" [attr.aria-label]="modo === 'diario' ? 'Dia seguinte' : 'Semana seguinte'" title="Próximo">→</button>
             <button type="button" (click)="irHoje()" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Hoje</button>
           </div>
         </div>
@@ -29,7 +29,7 @@
         <div class="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-3">
           <label class="inline-flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" [(ngModel)]="incluirBateMapa" class="rounded border-slate-300 text-sky-600">
-            Incluir Bate Mapa nas exportacoes
+            Incluir Bate Mapa nas exportações
           </label>
           <div class="flex flex-wrap gap-2">
             <button type="button" (click)="abrirBateMapa()" [disabled]="carregandoBateMapa" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50">{{ carregandoBateMapa ? 'Carregando...' : 'Bate Mapa' }}</button>
@@ -44,16 +44,16 @@
 
       <div class="mx-auto w-full max-w-[100rem] px-4 py-5 sm:px-6 lg:px-8 print:max-w-none print:p-0">
         <div *ngIf="erro" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ erro }}</div>
-        <div *ngIf="carregando" class="py-20 text-center text-sm text-slate-600" aria-live="polite">Carregando mapa cirurgico...</div>
+        <div *ngIf="carregando" class="py-20 text-center text-sm text-slate-600" aria-live="polite">Carregando mapa cirúrgico...</div>
 
         <ng-container *ngIf="mapa && !carregando">
           <div class="mb-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-6 print:grid-cols-6">
             <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Cirurgias</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_cirurgias }}</p></div>
             <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Salas</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_salas }}</p></div>
-            <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Areas</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_areas }}</p></div>
+            <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Áreas</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_areas }}</p></div>
             <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Alertas</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_alertas }}</p></div>
-            <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Prontidao pendente</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_prontidao_pendente }}</p></div>
-            <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Duracao estimada</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.duracao_estimada_minutos }} min</p></div>
+            <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Prontidão pendente</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.total_prontidao_pendente }}</p></div>
+            <div class="bg-white px-4 py-3"><p class="text-xs text-slate-500">Duração estimada</p><p class="text-xl font-bold text-slate-900">{{ mapa.resumo.duracao_estimada_minutos }} min</p></div>
           </div>
 
           <div class="overflow-hidden rounded-md border border-slate-200 bg-white print:overflow-visible print:border-0">
@@ -62,7 +62,7 @@
           </div>
 
           <div class="mt-4 text-xs text-slate-500 print:mt-2">
-            <p *ngFor="let agenda of mapa.agendas">Agenda {{ agenda.especialidade }} · {{ agenda.status }}<span *ngIf="agenda.numero_versao_origem"> · proposta versao {{ agenda.numero_versao_origem }}</span> · atualizada em {{ agenda.ultima_atualizacao | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p *ngFor="let agenda of mapa.agendas">Agenda {{ agenda.especialidade }} · {{ agenda.status | rotuloEnum }}<span *ngIf="agenda.numero_versao_origem"> · proposta versão {{ agenda.numero_versao_origem }}</span> · atualizada em {{ agenda.ultima_atualizacao | date:'dd/MM/yyyy HH:mm' }}</p>
             <p class="mt-1">{{ mapa.aviso_layout }}</p>
           </div>
         </ng-container>

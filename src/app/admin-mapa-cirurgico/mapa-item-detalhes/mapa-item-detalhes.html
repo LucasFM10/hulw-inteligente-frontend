@@ -11,30 +11,29 @@
 
     <div class="max-h-[75vh] overflow-y-auto px-5 py-5">
       <dl class="grid grid-cols-2 gap-x-5 gap-y-3 text-sm sm:grid-cols-4">
-        <div><dt class="text-xs font-medium text-slate-500">Horario</dt><dd class="mt-1 font-mono text-slate-900">{{ (item.horario_inicio || '--:--').slice(0,5) }}-{{ (item.horario_fim || '--:--').slice(0,5) }}</dd></div>
-        <div><dt class="text-xs font-medium text-slate-500">Turno</dt><dd class="mt-1 text-slate-900">{{ item.turno }}</dd></div>
-        <div><dt class="text-xs font-medium text-slate-500">Prioridade</dt><dd class="mt-1 text-slate-900">{{ item.prioridade }}</dd></div>
-        <div><dt class="text-xs font-medium text-slate-500">Prontidao</dt><dd class="mt-1 text-slate-900">{{ item.prontidao }}</dd></div>
+        <div><dt class="text-xs font-medium text-slate-500">Horário</dt><dd class="mt-1 font-mono text-slate-900">{{ (item.horario_inicio || '--:--').slice(0,5) }}-{{ (item.horario_fim || '--:--').slice(0,5) }}</dd></div>
+        <div><dt class="text-xs font-medium text-slate-500">Prioridade</dt><dd class="mt-1 text-slate-900">{{ item.prioridade | rotuloEnum }}</dd></div>
+        <div><dt class="text-xs font-medium text-slate-500">Prontidão</dt><dd class="mt-1 text-slate-900">{{ item.prontidao | rotuloEnum }}</dd></div>
       </dl>
 
       <section class="mt-6" *ngIf="item.recursos.length">
         <h3 class="text-sm font-bold text-slate-900">Recursos operacionais</h3>
         <ul class="mt-2 divide-y divide-slate-100 border-y border-slate-200 text-sm">
           <li *ngFor="let recurso of item.recursos" class="flex justify-between gap-4 py-2">
-            <span>{{ recurso.nome }} <span class="text-xs text-slate-500">{{ recurso.tipo }}</span></span>
-            <span>{{ recurso.quantidade }} · {{ recurso.disponivel === false ? 'Indisponivel' : 'Disponivel' }}</span>
+            <span>{{ recurso.nome }} <span class="text-xs text-slate-500">{{ recurso.tipo | rotuloEnum }}</span></span>
+            <span>{{ recurso.quantidade }} · {{ recurso.disponivel === false ? 'Indisponível' : 'Disponível' }}</span>
           </li>
         </ul>
       </section>
 
-      <p *ngIf="carregando" class="mt-6 text-sm text-slate-600" aria-live="polite">Carregando explicacao...</p>
+      <p *ngIf="carregando" class="mt-6 text-sm text-slate-600" aria-live="polite">Carregando explicação...</p>
       <p *ngIf="erro" class="mt-6 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ erro }}</p>
 
       <ng-container *ngIf="explicacao as exp">
         <section class="mt-6">
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-sm font-bold text-slate-900">Explicacao deterministica</h3>
-            <span class="rounded-md bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-800">{{ exp.origem }}</span>
+            <h3 class="text-sm font-bold text-slate-900">Explicação determinística</h3>
+            <span class="rounded-md bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-800">{{ exp.origem | rotuloEnum }}</span>
           </div>
           <p class="mt-2 text-sm leading-6 text-slate-700">{{ exp.resumo }}</p>
         </section>
@@ -45,7 +44,7 @@
             <ul class="mt-2 space-y-2">
               <li *ngFor="let regra of exp.restricoes_satisfeitas" class="border-l-2 border-emerald-500 pl-3 text-sm">
                 <p class="font-semibold text-slate-800">{{ regra.nome }}</p>
-                <p class="text-xs text-slate-500">{{ regra.constraint_id }} · {{ regra.categoria }}</p>
+                <p class="text-xs text-slate-500">{{ regra.constraint_id }} · {{ regra.categoria | rotuloEnum }}</p>
               </li>
             </ul>
           </section>
@@ -66,7 +65,7 @@
           <ol class="mt-2 border-l border-slate-300 pl-4">
             <li *ngFor="let alteracao of exp.alteracoes_manuais" class="relative pb-4 text-sm">
               <span class="absolute -left-[1.18rem] top-1 h-2 w-2 rounded-full bg-slate-500"></span>
-              <p class="font-semibold text-slate-800">Versao {{ alteracao.versao }} · {{ alteracao.tipo }}</p>
+              <p class="font-semibold text-slate-800">Versão {{ alteracao.versao }} · {{ alteracao.tipo | rotuloEnum }}</p>
               <p class="text-slate-700">{{ alteracao.justificativa }}</p>
               <p class="text-xs text-slate-500">{{ alteracao.alterado_em | date:'dd/MM/yyyy HH:mm' }}</p>
             </li>

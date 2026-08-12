@@ -13,7 +13,7 @@ function itemTeste(): MapaCirurgicoItem {
     id: 'item-1', sessao_id: 'sessao-1', demanda_rotulo: 'DEMANDA-12345678',
     procedimento: 'Procedimento sintetico', especialidade_id: 'esp-1', especialidade: 'Cirurgia Geral',
     cirurgiao_id: 'prof-1', cirurgiao: 'Cirurgiao Sintetico', prioridade: 'ONC', medida_judicial: false,
-    data: '2026-08-10', turno: 'MANHA', horario_inicio: '08:00:00', horario_fim: '09:00:00',
+    data: '2026-08-10', horario_inicio: '08:00:00', horario_fim: '09:00:00',
     duracao_minutos: 60, ordem: 1, status: 'PRE_AGENDADO', prontidao: 'PENDENTE',
     sala_id: 'sala-1', sala: 'Sala A', area: 'Bloco A', recursos: [], alertas: [],
     explicacao_resumida: 'Alocacao oficial sintetica.', origem_alocacao: 'OTIMIZADOR_ORIGINAL',
@@ -37,7 +37,7 @@ function mapaTeste(): MapaCirurgico {
       areas: [{
         nome: 'Bloco A', total_itens: 1, salas: [{
           id: 'sala-1', codigo: 'S01', nome: 'Sala A', ativa: true, total_itens: 1,
-          sessoes: [{ id: 'sessao-1', agenda_id: 'agenda-1', data: '2026-08-10', turno: 'MANHA', hora_inicio: '08:00:00', hora_fim: '09:00:00', status: 'RASCUNHO', responsavel: 'Cirurgiao Sintetico', itens: [item] }],
+          sessoes: [{ id: 'sessao-1', agenda_id: 'agenda-1', data: '2026-08-10', hora_inicio: '08:00:00', hora_fim: '09:00:00', status: 'RASCUNHO', responsavel: 'Cirurgiao Sintetico', itens: [item] }],
         }],
       }],
     }],
@@ -45,9 +45,8 @@ function mapaTeste(): MapaCirurgico {
     salas_disponiveis: [{ id: 'sala-1', codigo: 'S01', nome: 'Sala A', ativa: true, sessoes: [], total_itens: 0 }],
     especialidades_disponiveis: [{ id: 'esp-1', nome: 'Cirurgia Geral' }],
     cirurgioes_disponiveis: [{ id: 'prof-1', nome: 'Cirurgiao Sintetico' }],
-    turnos_disponiveis: ['MANHA'],
     resumo: { total_cirurgias: 1, total_salas: 1, total_areas: 1, total_alertas: 0, total_prontidao_pendente: 1, duracao_estimada_minutos: 60, total_por_dia: { '2026-08-10': 1 }, total_por_sala: { 'Sala A': 1 }, total_por_especialidade: { 'Cirurgia Geral': 1 } },
-    filtros: { agenda_id: '', area: '', sala_id: '', especialidade_id: '', cirurgiao_id: '', turno: '', status: '', prontidao: '', somente_alertas: false },
+    filtros: { agenda_id: '', area: '', sala_id: '', especialidade_id: '', cirurgiao_id: '', status: '', prontidao: '', somente_alertas: false },
     gerado_em: '2026-08-04T15:00:00Z', aviso_layout: 'Hipotese de prototipo.',
   };
 }
@@ -94,7 +93,7 @@ describe('MapaCirurgicoPage', () => {
   it('carrega rota direta, preserva filtro da URL e renderiza o diario', () => {
     expect(serviceMock.consultar).toHaveBeenCalledWith('diario', '2026-08-10', expect.objectContaining({ area: 'Bloco A' }));
     expect(fixture.nativeElement.textContent).toContain('Procedimento sintetico');
-    expect(fixture.nativeElement.textContent).toContain('Programacao oficial');
+    expect(fixture.nativeElement.textContent).toContain('Programação oficial');
   });
 
   it('navega entre dias atualizando a URL', () => {

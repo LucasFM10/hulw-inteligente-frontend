@@ -48,7 +48,6 @@ const propostaMock: PropostaOtimizacaoDetalhe = {
       sala_nome: 'Sala 01',
       sala_codigo: 'S01',
       data: '2026-08-10',
-      turno: 'MANHA',
       horario_inicio: '08:00:00',
       horario_fim: '09:30:00',
       ordem: 1,
@@ -129,8 +128,6 @@ describe('PropostaAnalise', () => {
   it('deve renderizar proposta semanal por sala com rotulos anonimos', () => {
     expect(component).toBeTruthy();
     expect(serviceMock.obterProposta).toHaveBeenCalledWith('prop-1');
-    expect(serviceMock.listarSalas).toHaveBeenCalled();
-    expect(serviceMock.listarProfissionais).toHaveBeenCalled();
     expect(component.salasSemana.length).toBe(1);
     const texto = fixture.nativeElement.textContent;
     expect(texto).toContain('DEMANDA-00000001');
@@ -154,7 +151,6 @@ describe('PropostaAnalise', () => {
     component.abrirEdicaoItem(propostaMock.itens[0]);
 
     expect(component.itemEmEdicao?.id).toBe('item-1');
-    expect(component.demandaEmEdicao).toBeNull();
     expect(component.editavel).toBe(true);
   });
 });

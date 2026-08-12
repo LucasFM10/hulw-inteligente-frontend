@@ -48,7 +48,6 @@ export interface MapaCirurgicoItem {
   prioridade: string;
   medida_judicial: boolean;
   data: string;
-  turno: string;
   horario_inicio: string | null;
   horario_fim: string | null;
   duracao_minutos: number | null;
@@ -69,7 +68,6 @@ export interface MapaCirurgicoSessao {
   id: string;
   agenda_id: string;
   data: string;
-  turno: string;
   hora_inicio: string | null;
   hora_fim: string | null;
   status: string;
@@ -118,7 +116,6 @@ export interface FiltrosMapaCirurgico {
   sala_id: string;
   especialidade_id: string;
   cirurgiao_id: string;
-  turno: string;
   status: string;
   prontidao: string;
   somente_alertas: boolean;
@@ -136,7 +133,6 @@ export interface MapaCirurgico {
   salas_disponiveis: MapaCirurgicoSala[];
   especialidades_disponiveis: MapaOpcao[];
   cirurgioes_disponiveis: MapaOpcao[];
-  turnos_disponiveis: string[];
   resumo: ResumoMapaCirurgico;
   filtros: FiltrosMapaCirurgico;
   gerado_em: string;

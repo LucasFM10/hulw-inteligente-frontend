@@ -8,11 +8,12 @@ import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegive
 
 
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
+import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 
 @Component({
   selector: 'app-agenda-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgxMaterialTimepickerModule, DragDropModule, AdminSidebarComponent],
+  imports: [CommonModule, FormsModule, RouterModule, NgxMaterialTimepickerModule, DragDropModule, AdminSidebarComponent, RotuloEnumPipe],
   templateUrl: './agenda-detail.html'
 })
 export class AgendaDetail implements OnInit {
@@ -47,6 +48,17 @@ export class AgendaDetail implements OnInit {
   novaSessaoResponsavelId = '';
   sessaoSelecionadaId = '';
 
+  get agendaDataMinima(): string {
+    if (!this.agenda) return '';
+    return `${this.agenda.ano}-${String(this.agenda.mes).padStart(2, '0')}-01`;
+  }
+
+  get agendaDataMaxima(): string {
+    if (!this.agenda) return '';
+    const ultimoDia = new Date(this.agenda.ano, this.agenda.mes, 0).getDate();
+    return `${this.agenda.ano}-${String(this.agenda.mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
+  }
+
   // Modais de Adicionar/Editar Item
   modalAdicionarAberto = false;
   modalEditarAberto = false;
@@ -70,10 +82,7 @@ export class AgendaDetail implements OnInit {
   modalPreenchimentoAberto = false;
   preenchimentoSessaoId = '';
   formPreenchimento = {
-    sala_id: '',
-    duracao_padrao_minutos: 90,
-    limite_pacientes: null as number | null,
-    pular_se_nao_couber: true
+    sala_id: ''
   };
   resultadoPreenchimento: any = null;
 
@@ -346,6 +355,9 @@ export class AgendaDetail implements OnInit {
     this.agendaService.obterAgenda(this.agendaId).subscribe({
       next: (data) => {
         this.agenda = data;
+        if (!this.novaSessaoData || this.novaSessaoData < this.agendaDataMinima || this.novaSessaoData > this.agendaDataMaxima) {
+          this.novaSessaoData = this.agendaDataMinima;
+        }
         if (this.agenda?.sessoes?.length) {
           if (!this.sessaoSelecionadaId) {
             this.sessaoSelecionadaId = this.agenda.sessoes[0].id;
@@ -407,6 +419,10 @@ export class AgendaDetail implements OnInit {
       alert('Só é possível adicionar sessões em agenda de Rascunho.');
       return;
     }
+    if (this.novaSessaoData < this.agendaDataMinima || this.novaSessaoData > this.agendaDataMaxima) {
+      alert('A data da sessão deve pertencer ao mês e ano da agenda.');
+      return;
+    }
     this.loading = true;
     this.agendaService.criarSessao(this.agendaId, {
       data: this.novaSessaoData,
@@ -418,7 +434,7 @@ export class AgendaDetail implements OnInit {
         this.sucesso = 'Sessão criada!';
         setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
         this.carregarDados();
-        this.novaSessaoData = '';
+        this.novaSessaoData = this.agendaDataMinima;
         this.novaSessaoHoraInicio = '';
         this.novaSessaoHoraFim = '';
         this.novaSessaoResponsavelId = '';
@@ -874,11 +890,9 @@ export class AgendaDetail implements OnInit {
 
   abrirModalPreenchimento(sessaoId: string) {
     this.preenchimentoSessaoId = sessaoId;
+    const sessao = this.agenda?.sessoes?.find(item => item.id === sessaoId);
     this.formPreenchimento = {
-      sala_id: '',
-      duracao_padrao_minutos: 90,
-      limite_pacientes: null,
-      pular_se_nao_couber: true
+      sala_id: sessao?.sala_id || ''
     };
     this.resultadoPreenchimento = null;
     this.erroModal = '';
