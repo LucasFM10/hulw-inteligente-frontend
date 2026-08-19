@@ -201,21 +201,38 @@ export interface EventoBateMapa {
   autor: string | null;
 }
 
+export interface DiferencaBateMapa {
+  tipo: string;
+  item_proposta_id: string | null;
+  item_agenda_id: string | null;
+  demanda_origem_rotulo: string | null;
+  demanda_publicada_rotulo: string | null;
+  descricao: string;
+  justificativa: string | null;
+  alteracao_agenda_id: string | null;
+  valor_aprovado: Record<string, unknown> | null;
+  valor_publicado: Record<string, unknown> | null;
+}
+
 export interface ResumoBateMapa {
   agenda_id: string;
-  proposta_id: string;
-  versao_inicial: number;
-  versao_aprovada: number;
+  proposta_id: string | null;
+  versao_inicial: number | null;
+  versao_aprovada: number | null;
   quantidade_versoes: number;
   quantidade_alteracoes: number;
   totais_por_tipo: Record<string, number>;
   conflitos_criados: number;
   conflitos_resolvidos: number;
-  alertas_aceitos: boolean;
+  alertas_aceitos: boolean | null;
   justificativa_aprovacao: string | null;
   observacao_aprovacao: string | null;
-  aprovada_em: string;
-  aprovada_por: string;
+  aprovada_em: string | null;
+  aprovada_por: string | null;
+  historico_completo: boolean;
+  limitacoes_historico: string[];
+  totais_diferencas: Record<string, number>;
+  diferencas: DiferencaBateMapa[];
   alteracoes: AlteracaoBateMapa[];
   linha_tempo: EventoBateMapa[];
 }

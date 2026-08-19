@@ -148,10 +148,10 @@ export class MapaCirurgicoPage implements OnInit, OnDestroy {
   }
 
   abrirBateMapa(): void {
-    const agenda = this.mapa?.agendas.find(a => a.id === this.filtros.agenda_id && !!a.proposta_origem_id)
-      || this.mapa?.agendas.find(a => !!a.proposta_origem_id);
+    const agenda = this.mapa?.agendas.find(a => a.id === this.filtros.agenda_id)
+      || this.mapa?.agendas[0];
     if (!agenda) {
-      this.erro = 'O período selecionado não possui agenda convertida com histórico de Bate Mapa.';
+      this.erro = 'O periodo selecionado nao possui agenda consolidada.';
       return;
     }
     this.carregandoBateMapa = true;

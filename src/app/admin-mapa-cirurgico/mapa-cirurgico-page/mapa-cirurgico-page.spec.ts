@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { BehaviorSubject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { AdminAuthService } from '../../admin-auth.service';
-import { ExplicacaoAlocacao, MapaCirurgico, MapaCirurgicoItem } from '../mapa-cirurgico.models';
+import { ExplicacaoAlocacao, MapaCirurgico, MapaCirurgicoItem, ResumoBateMapa } from '../mapa-cirurgico.models';
 import { MapaCirurgicoService } from '../mapa-cirurgico.service';
 import { MapaCirurgicoPage } from './mapa-cirurgico-page';
 
@@ -28,7 +28,7 @@ function mapaTeste(): MapaCirurgico {
     periodo_inicio: '2026-08-10', periodo_fim: '2026-08-10',
     agendas: [{
       id: 'agenda-1', ano: 2026, mes: 8, especialidade_id: 'esp-1', especialidade: 'Cirurgia Geral',
-      status: 'RASCUNHO', oficial: true, proposta_origem_id: 'proposta-1', versao_origem_id: 'versao-2',
+      status: 'CONSOLIDADA', oficial: true, proposta_origem_id: 'proposta-1', versao_origem_id: 'versao-2',
       numero_versao_origem: 2, aprovacao_id: 'aprovacao-1', aprovada_em: '2026-08-04T15:00:00Z',
       aprovada_por: 'admin', ultima_atualizacao: '2026-08-04T15:00:00Z',
     }],
@@ -59,6 +59,17 @@ function explicacaoTeste(): ExplicacaoAlocacao {
   };
 }
 
+function bateMapaTeste(): ResumoBateMapa {
+  return {
+    agenda_id: 'agenda-1', proposta_id: null, versao_inicial: null, versao_aprovada: null,
+    quantidade_versoes: 0, quantidade_alteracoes: 0, totais_por_tipo: {}, conflitos_criados: 0,
+    conflitos_resolvidos: 0, alertas_aceitos: null, justificativa_aprovacao: null,
+    observacao_aprovacao: null, aprovada_em: null, aprovada_por: null, historico_completo: false,
+    limitacoes_historico: ['Agenda legada sem proposta rastreavel.'], totais_diferencas: {},
+    diferencas: [], alteracoes: [], linha_tempo: [],
+  };
+}
+
 describe('MapaCirurgicoPage', () => {
   let fixture: ComponentFixture<MapaCirurgicoPage>;
   let component: MapaCirurgicoPage;
@@ -67,13 +78,14 @@ describe('MapaCirurgicoPage', () => {
   const serviceMock = {
     consultar: vi.fn(() => of(mapaTeste())),
     obterExplicacao: vi.fn(() => of(explicacaoTeste())),
-    obterBateMapa: vi.fn(() => of({})),
+    obterBateMapa: vi.fn(() => of(bateMapaTeste())),
     exportar: vi.fn(),
   };
 
   beforeEach(async () => {
     serviceMock.consultar.mockClear();
     serviceMock.obterExplicacao.mockClear();
+    serviceMock.obterBateMapa.mockClear();
     params$.next(convertToParamMap({ data: '2026-08-10', area: 'Bloco A' }));
     await TestBed.configureTestingModule({
       imports: [MapaCirurgicoPage],
@@ -127,5 +139,13 @@ describe('MapaCirurgicoPage', () => {
     component.imprimir();
     expect(imprimir).toHaveBeenCalledOnce();
     expect(serviceMock.consultar).toHaveBeenCalledTimes(1);
+  });
+
+  it('exibe a limitacao do Bate Mapa para agenda legada', () => {
+    component.abrirBateMapa();
+    fixture.detectChanges();
+    expect(serviceMock.obterBateMapa).toHaveBeenCalledWith('agenda-1');
+    expect(fixture.nativeElement.textContent).toContain('Historico incompleto');
+    expect(fixture.nativeElement.textContent).toContain('Agenda legada sem proposta rastreavel.');
   });
 });

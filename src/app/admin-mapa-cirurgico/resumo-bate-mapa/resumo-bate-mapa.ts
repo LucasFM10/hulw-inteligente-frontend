@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
-import { AlteracaoBateMapa, ResumoBateMapa } from '../mapa-cirurgico.models';
+import { DiferencaBateMapa, ResumoBateMapa } from '../mapa-cirurgico.models';
 
 @Component({
   selector: 'app-resumo-bate-mapa',
@@ -15,11 +15,11 @@ export class ResumoBateMapaPanel {
   @Output() fechar = new EventEmitter<void>();
   filtroTipo = '';
 
-  get alteracoesFiltradas(): AlteracaoBateMapa[] {
-    return this.filtroTipo ? this.resumo.alteracoes.filter(a => a.grupo === this.filtroTipo) : this.resumo.alteracoes;
+  get diferencasFiltradas(): DiferencaBateMapa[] {
+    return this.filtroTipo ? this.resumo.diferencas.filter(item => item.tipo === this.filtroTipo) : this.resumo.diferencas;
   }
 
   get tipos(): string[] {
-    return Object.keys(this.resumo.totais_por_tipo).sort();
+    return Object.keys(this.resumo.totais_diferencas).sort();
   }
 }

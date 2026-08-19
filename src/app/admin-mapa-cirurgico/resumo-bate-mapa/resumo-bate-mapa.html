@@ -2,35 +2,41 @@
   <section role="dialog" aria-modal="true" aria-labelledby="titulo-bate-mapa" class="w-full max-w-5xl rounded-lg bg-white shadow-xl" (click)="$event.stopPropagation()">
     <header class="flex items-start justify-between border-b border-slate-200 px-5 py-4">
       <div>
-        <h2 id="titulo-bate-mapa" class="text-lg font-bold text-slate-900">Resumo do Bate Mapa</h2>
-        <p class="text-sm text-slate-600">Versão {{ resumo.versao_inicial }} → {{ resumo.versao_aprovada }} · {{ resumo.quantidade_alteracoes }} alteração(ões)</p>
+        <h2 id="titulo-bate-mapa" class="text-lg font-bold text-slate-900">Bate Mapa</h2>
+        <p class="text-sm text-slate-600">Proposta aprovada x agenda publicada</p>
       </div>
-      <button type="button" (click)="fechar.emit()" class="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Fechar resumo">×</button>
+      <button type="button" (click)="fechar.emit()" class="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Fechar resumo">X</button>
     </header>
+
     <div class="max-h-[78vh] overflow-y-auto px-5 py-5">
-      <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="border-l-2 border-sky-500 pl-3"><dt class="text-xs text-slate-500">Versoes</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.quantidade_versoes }}</dd></div>
-        <div class="border-l-2 border-sky-500 pl-3"><dt class="text-xs text-slate-500">Alteracoes</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.quantidade_alteracoes }}</dd></div>
-        <div class="border-l-2 border-emerald-500 pl-3"><dt class="text-xs text-slate-500">Conflitos resolvidos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.conflitos_resolvidos }}</dd></div>
-        <div class="border-l-2 border-amber-500 pl-3"><dt class="text-xs text-slate-500">Alertas aceitos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.alertas_aceitos ? 'Sim' : 'Não' }}</dd></div>
+      <div *ngIf="!resumo.historico_completo" class="border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <p class="font-semibold">Historico incompleto</p>
+        <p *ngFor="let limitacao of resumo.limitacoes_historico" class="mt-1">{{ limitacao }}</p>
+      </div>
+
+      <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="border-l-2 border-sky-500 pl-3"><dt class="text-xs text-slate-500">Versao aprovada</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.versao_aprovada || '-' }}</dd></div>
+        <div class="border-l-2 border-sky-500 pl-3"><dt class="text-xs text-slate-500">Registros comparativos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.diferencas.length }}</dd></div>
+        <div class="border-l-2 border-emerald-500 pl-3"><dt class="text-xs text-slate-500">Mantidos</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.totais_diferencas['MANTIDO'] || 0 }}</dd></div>
+        <div class="border-l-2 border-amber-500 pl-3"><dt class="text-xs text-slate-500">Com diferenca</dt><dd class="text-lg font-bold text-slate-900">{{ resumo.diferencas.length - (resumo.totais_diferencas['MANTIDO'] || 0) }}</dd></div>
       </dl>
 
       <section class="mt-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
-          <h3 class="text-sm font-bold text-slate-900">Alteracoes estruturadas</h3>
+          <h3 class="text-sm font-bold text-slate-900">Comparacao publicada</h3>
           <label class="text-xs font-medium text-slate-600">Tipo
             <select [(ngModel)]="filtroTipo" class="ml-2 rounded-md border-slate-300 bg-white text-sm">
               <option value="">Todos</option>
-              <option *ngFor="let tipo of tipos" [value]="tipo">{{ tipo }}</option>
+              <option *ngFor="let tipo of tipos" [value]="tipo">{{ tipo | rotuloEnum }}</option>
             </select>
           </label>
         </div>
         <div class="mt-3 overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-3 py-2">Versão</th><th class="px-3 py-2">Tipo</th><th class="px-3 py-2">Demanda</th><th class="px-3 py-2">Campo</th><th class="px-3 py-2">Justificativa</th><th class="px-3 py-2">Data</th></tr></thead>
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-3 py-2">Tipo</th><th class="px-3 py-2">Demanda aprovada</th><th class="px-3 py-2">Demanda publicada</th><th class="px-3 py-2">Descricao</th><th class="px-3 py-2">Justificativa</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
-              <tr *ngFor="let alteracao of alteracoesFiltradas"><td class="px-3 py-3 font-semibold">{{ alteracao.versao }}</td><td class="px-3 py-3">{{ alteracao.grupo | rotuloEnum }}</td><td class="px-3 py-3 font-mono text-xs">{{ alteracao.demanda_rotulo || '-' }}</td><td class="px-3 py-3">{{ (alteracao.campo | rotuloEnum) || '-' }}</td><td class="max-w-md px-3 py-3">{{ alteracao.justificativa }}</td><td class="px-3 py-3 whitespace-nowrap">{{ alteracao.alterado_em | date:'dd/MM/yyyy HH:mm' }}</td></tr>
-              <tr *ngIf="!alteracoesFiltradas.length"><td colspan="6" class="px-3 py-8 text-center text-slate-500">Nenhuma alteração para este filtro.</td></tr>
+              <tr *ngFor="let diferenca of diferencasFiltradas"><td class="px-3 py-3 font-semibold">{{ diferenca.tipo | rotuloEnum }}</td><td class="px-3 py-3 font-mono text-xs">{{ diferenca.demanda_origem_rotulo || '-' }}</td><td class="px-3 py-3 font-mono text-xs">{{ diferenca.demanda_publicada_rotulo || '-' }}</td><td class="max-w-sm px-3 py-3">{{ diferenca.descricao }}</td><td class="max-w-sm px-3 py-3">{{ diferenca.justificativa || '-' }}</td></tr>
+              <tr *ngIf="!diferencasFiltradas.length"><td colspan="5" class="px-3 py-8 text-center text-slate-500">Nenhuma diferenca demonstravel para este filtro.</td></tr>
             </tbody>
           </table>
         </div>
@@ -43,7 +49,7 @@
             <span class="absolute -left-[1.43rem] top-1 h-2 w-2 rounded-full bg-sky-700"></span>
             <p class="font-semibold text-slate-900">{{ evento.titulo }}</p>
             <p class="text-slate-700">{{ evento.descricao }}</p>
-            <p class="text-xs text-slate-500">{{ evento.ocorrido_em | date:'dd/MM/yyyy HH:mm' }} · {{ evento.autor || 'Autor não informado' }}</p>
+            <p class="text-xs text-slate-500">{{ evento.ocorrido_em | date:'dd/MM/yyyy HH:mm' }} | {{ evento.autor || 'Autor nao informado' }}</p>
           </li>
         </ol>
       </section>
