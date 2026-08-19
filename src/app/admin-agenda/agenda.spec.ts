@@ -51,4 +51,14 @@ describe('AgendaService', () => {
     move.flush({ alteracao: {}, itens: [] });
     httpMock.verify();
   });
+
+  it('consolidates the whole agenda through the official endpoint', () => {
+    const httpMock = TestBed.inject(HttpTestingController);
+    service.consolidarAgenda('agenda-1').subscribe();
+    const req = httpMock.expectOne(`${CONFIG.API_URL}/api/admin/agendas/agenda-1/consolidar`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    req.flush({ id: 'agenda-1', ano: 2026, mes: 9, status: 'CONSOLIDADA' });
+    httpMock.verify();
+  });
 });

@@ -229,7 +229,7 @@ export class AgendaService {
 
   // --- Regras de Negócio Agenda ---
   consolidarAgenda(id: string): Observable<AgendaCirurgica> {
-    return this.http.patch<AgendaCirurgica>(`${this.apiUrl}/${id}/consolidar`, {});
+    return this.http.post<AgendaCirurgica>(`${this.ajustesUrl}/${id}/consolidar`, {});
   }
 
   cancelarAgenda(id: string, payload: { observacoes?: string }): Observable<AgendaCirurgica> {

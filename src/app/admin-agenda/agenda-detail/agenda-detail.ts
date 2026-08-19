@@ -1074,7 +1074,7 @@ export class AgendaDetail implements OnInit {
 
   drop(event: CdkDragDrop<ItemAgendaCirurgica[]>, sessaoId: string) {
     const sessao = this.agenda?.sessoes?.find(s => s.id === sessaoId);
-    if (!sessao || !sessao.itens) return;
+    if (!sessao || !sessao.itens || this.agenda?.status !== 'RASCUNHO') return;
     
     // Bloqueia reordenacao de sessoes nao rascunho
     if (sessao.status !== 'RASCUNHO') return;
