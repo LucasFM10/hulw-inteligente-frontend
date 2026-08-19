@@ -104,14 +104,18 @@ describe('AgendaDetail - Prontidão Operacional', () => {
         {
           id: 'sessao-uuid-1',
           agenda_id: 'agenda-uuid-1',
+          especialidade_id: 'esp-1',
           data: '2026-09-10',
+          hora_inicio: '08:00:00',
+          hora_fim: '12:00:00',
+          sala_id: 'sala-1',
           status: 'RASCUNHO',
           itens: [ { ...mockItem } ]
         }
       ]
     };
 
-    component.abrirModalProntidao('sessao-uuid-1', component.agenda.sessoes![0].itens![0]);
+    component.abrirModalProntidao('sessao-uuid-1', component.agenda!.sessoes![0].itens![0]);
     component.prontidaoForm.status = 'IMPEDIMENTO';
     component.prontidaoForm.categoria = 'OPME';
     component.prontidaoForm.observacoes = 'Protese pendente';
@@ -137,8 +141,8 @@ describe('AgendaDetail - Prontidão Operacional', () => {
     });
 
     expect(component.modalProntidaoAberto).toBe(false);
-    expect(component.agenda.sessoes![0].itens![0].prontidao_status).toBe('IMPEDIMENTO');
-    expect(component.agenda.sessoes![0].itens![0].prontidao_categoria_impedimento).toBe('OPME');
+    expect(component.agenda!.sessoes![0].itens![0].prontidao_status).toBe('IMPEDIMENTO');
+    expect(component.agenda!.sessoes![0].itens![0].prontidao_categoria_impedimento).toBe('OPME');
   });
 
   it('should display error message and keep modal open on HTTP 422 error', () => {
@@ -279,7 +283,11 @@ describe('AgendaDetail - Prontidão Operacional', () => {
           {
             id: 'sessao-uuid-1',
             agenda_id: 'agenda-1',
+            especialidade_id: 'esp-1',
             data: '2026-08-03',
+            hora_inicio: '08:00:00',
+            hora_fim: '12:00:00',
+            sala_id: 'sala-1',
             status: 'PUBLICADA',
             itens: [ { ...itemComDesfecho } ]
           }
@@ -287,7 +295,7 @@ describe('AgendaDetail - Prontidão Operacional', () => {
       };
 
       // Abrir para correção
-      component.abrirModalDesfecho('sessao-uuid-1', component.agenda.sessoes![0].itens![0]);
+      component.abrirModalDesfecho('sessao-uuid-1', component.agenda!.sessoes![0].itens![0]);
       expect(component.desfechoForm.status).toBe('REALIZADA');
       expect(component.desfechoForm.observacoes).toBe('Procedimento transcorreu sem intercorrências');
 
@@ -308,7 +316,7 @@ describe('AgendaDetail - Prontidão Operacional', () => {
 
       component.confirmarDesfecho();
 
-      const itemAtualizado = component.agenda.sessoes![0].itens![0];
+      const itemAtualizado = component.agenda!.sessoes![0].itens![0];
       expect(itemAtualizado.status).toBe('CIRURGIA_CANCELADA');
       expect(itemAtualizado.desfecho_status).toBe('NAO_REALIZADA');
       expect(itemAtualizado.desfecho_motivo).toBe('PACIENTE_FALTOU');

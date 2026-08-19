@@ -79,6 +79,7 @@
                   <th class="py-3.5 px-4">Bloco</th>
                   <th class="py-3.5 px-4">Andar</th>
                   <th class="py-3.5 px-4">Capacidade Anestesia</th>
+                  <th class="py-3.5 px-4">Especialidades permitidas</th>
                   <th class="py-3.5 px-4">Status</th>
                   <th class="py-3.5 px-4 text-right sm:pr-6">Ações</th>
                 </tr>
@@ -103,6 +104,9 @@
                   </td>
                   <td class="py-4 px-4 text-slate-600">
                     {{ sala.capacidade_anestesia || '-' }}
+                  </td>
+                  <td class="py-4 px-4 text-slate-600 max-w-xs">
+                    {{ nomesEspecialidades(sala) }}
                   </td>
                   <td class="py-4 px-4">
                     <span
@@ -244,6 +248,22 @@
                 class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
               ></textarea>
             </div>
+
+            <fieldset>
+              <legend class="block font-medium text-slate-700 mb-2">Especialidades permitidas</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto border border-slate-200 rounded-md p-3">
+                <label *ngFor="let especialidade of especialidades" class="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    [checked]="especialidadeIdsSelecionadas.has(especialidade.id)"
+                    (change)="alternarEspecialidade(especialidade.id, $any($event.target).checked)"
+                    class="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                  />
+                  <span>{{ especialidade.nome }}</span>
+                </label>
+                <p *ngIf="especialidades.length === 0" class="text-xs text-slate-500">Nenhuma especialidade cadastrada.</p>
+              </div>
+            </fieldset>
 
             <div *ngIf="isEditing" class="flex items-center gap-2 pt-1">
               <input

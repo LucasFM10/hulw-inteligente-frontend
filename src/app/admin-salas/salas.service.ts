@@ -15,6 +15,10 @@ export class SalasService {
     return this.http.get<SalaCirurgica[]>(this.baseUrl);
   }
 
+  listarEspecialidades(): Observable<{ id: string; nome: string }[]> {
+    return this.http.get<{ id: string; nome: string }[]>(`${CONFIG.API_URL}/admin/especialidades`);
+  }
+
   buscarSala(id: string): Observable<SalaCirurgica> {
     return this.http.get<SalaCirurgica>(`${this.baseUrl}/${id}`);
   }

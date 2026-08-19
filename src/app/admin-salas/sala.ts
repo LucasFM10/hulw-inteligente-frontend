@@ -8,6 +8,7 @@ export interface SalaCirurgica {
   bloco_cirurgico: string | null;
   andar: string | null;
   capacidade_anestesia: string | null;
+  especialidade_ids: string[];
 }
 
 export interface SalaCirurgicaCreate {
@@ -19,6 +20,7 @@ export interface SalaCirurgicaCreate {
   bloco_cirurgico?: string | null;
   andar?: string | null;
   capacidade_anestesia?: string | null;
+  especialidade_ids?: string[];
 }
 
 export interface SalaCirurgicaUpdate {
@@ -30,4 +32,5 @@ export interface SalaCirurgicaUpdate {
   bloco_cirurgico?: string | null;
   andar?: string | null;
   capacidade_anestesia?: string | null;
+  especialidade_ids?: string[];
 }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { AgendaService, AgendaCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate, StatusDesfechoCirurgico, RegistrarDesfechoRequest, DesfechoCirurgicoResponse } from '../agenda';
+import { AgendaService, AgendaCirurgica, SessaoCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate, StatusDesfechoCirurgico, RegistrarDesfechoRequest, DesfechoCirurgicoResponse } from '../agenda';
 
 
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
@@ -45,7 +45,9 @@ export class AgendaDetail implements OnInit {
   novaSessaoData = '';
   novaSessaoHoraInicio = '';
   novaSessaoHoraFim = '';
+  novaSessaoSalaId = '';
   novaSessaoResponsavelId = '';
+  sessaoEmEdicaoId = '';
   sessaoSelecionadaId = '';
 
   get agendaDataMinima(): string {
@@ -318,7 +320,6 @@ export class AgendaDetail implements OnInit {
   }
 
   carregarListasAuxiliares() {
-    this.agendaService.listarSalas().subscribe(data => this.salas = data);
     this.agendaService.listarProfissionais().subscribe(data => this.profissionais = data);
   }
 
@@ -355,6 +356,10 @@ export class AgendaDetail implements OnInit {
     this.agendaService.obterAgenda(this.agendaId).subscribe({
       next: (data) => {
         this.agenda = data;
+        this.agendaService.listarSalas(this.agenda.especialidade_id).subscribe((salas) => {
+          this.salas = salas;
+          this.cdr.detectChanges();
+        });
         if (!this.novaSessaoData || this.novaSessaoData < this.agendaDataMinima || this.novaSessaoData > this.agendaDataMaxima) {
           this.novaSessaoData = this.agendaDataMinima;
         }
@@ -411,8 +416,8 @@ export class AgendaDetail implements OnInit {
   }
 
   criarSessao() {
-    if (!this.novaSessaoData || !this.novaSessaoHoraInicio || !this.novaSessaoHoraFim || !this.novaSessaoResponsavelId) {
-      alert('Data, hora de início, hora de fim e cirurgião são obrigatórios para a sessão');
+    if (!this.novaSessaoData || !this.novaSessaoHoraInicio || !this.novaSessaoHoraFim || !this.novaSessaoSalaId) {
+      alert('Sala, data, hora de início e hora de fim são obrigatórios para a sessão');
       return;
     }
     if (this.agenda?.status !== 'RASCUNHO') {
@@ -424,20 +429,27 @@ export class AgendaDetail implements OnInit {
       return;
     }
     this.loading = true;
-    this.agendaService.criarSessao(this.agendaId, {
+    const payload: Partial<SessaoCirurgica> = {
       data: this.novaSessaoData,
       hora_inicio: this.novaSessaoHoraInicio + ':00',
       hora_fim: this.novaSessaoHoraFim + ':00',
-      responsavel_id: this.novaSessaoResponsavelId
-    }).subscribe({
+      sala_id: this.novaSessaoSalaId,
+      responsavel_id: this.novaSessaoResponsavelId || null,
+    };
+    const operacao = this.sessaoEmEdicaoId
+      ? this.agendaService.atualizarSessao(this.sessaoEmEdicaoId, payload)
+      : this.agendaService.criarSessao(this.agendaId, payload);
+    operacao.subscribe({
       next: () => {
-        this.sucesso = 'Sessão criada!';
+        this.sucesso = this.sessaoEmEdicaoId ? 'Sessão atualizada!' : 'Sessão criada!';
         setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
         this.carregarDados();
         this.novaSessaoData = this.agendaDataMinima;
         this.novaSessaoHoraInicio = '';
         this.novaSessaoHoraFim = '';
+        this.novaSessaoSalaId = '';
         this.novaSessaoResponsavelId = '';
+        this.sessaoEmEdicaoId = '';
       },
       error: (err) => {
         this.erro = err.error?.detail || 'Erro ao criar sessão';
@@ -445,6 +457,25 @@ export class AgendaDetail implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  iniciarEdicaoSessao(sessao: SessaoCirurgica) {
+    if (sessao.status !== 'RASCUNHO' || (sessao.itens?.length || 0) > 0) return;
+    this.sessaoEmEdicaoId = sessao.id;
+    this.novaSessaoData = sessao.data;
+    this.novaSessaoHoraInicio = sessao.hora_inicio.slice(0, 5);
+    this.novaSessaoHoraFim = sessao.hora_fim.slice(0, 5);
+    this.novaSessaoSalaId = sessao.sala_id;
+    this.novaSessaoResponsavelId = sessao.responsavel_id || '';
+  }
+
+  cancelarEdicaoSessao() {
+    this.sessaoEmEdicaoId = '';
+    this.novaSessaoData = this.agendaDataMinima;
+    this.novaSessaoHoraInicio = '';
+    this.novaSessaoHoraFim = '';
+    this.novaSessaoSalaId = '';
+    this.novaSessaoResponsavelId = '';
   }
 
   removerSessao(sessaoId: string) {

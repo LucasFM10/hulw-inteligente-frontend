@@ -90,14 +90,21 @@
           <div class="text-sm">
             <select [(ngModel)]="sessaoSelecionadaId" class="h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 min-w-[200px]">
               <option value="">Selecione uma sessão...</option>
-              <option *ngFor="let s of agenda?.sessoes; trackBy: trackById" [value]="s.id">{{ s.data | date:'dd/MM/yyyy' }} - {{ s.hora_inicio?.slice(0,5) }} às {{ s.hora_fim?.slice(0,5) }}</option>
+              <option *ngFor="let s of agenda?.sessoes; trackBy: trackById" [value]="s.id">{{ s.data | date:'dd/MM/yyyy' }} - {{ s.hora_inicio.slice(0,5) }} às {{ s.hora_fim.slice(0,5) }}</option>
             </select>
           </div>
         </div>
         
         <!-- Form Nova Sessao -->
         <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col gap-4" *ngIf="agenda?.status === 'RASCUNHO'">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Sala Cirúrgica</label>
+              <select [(ngModel)]="novaSessaoSalaId" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="">Selecione a sala...</option>
+                <option *ngFor="let sala of salasAtivas" [value]="sala.id">{{ sala.nome }}</option>
+              </select>
+            </div>
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1">Data da Sessão</label>
               <input type="date" [(ngModel)]="novaSessaoData" [min]="agendaDataMinima" [max]="agendaDataMaxima" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -117,14 +124,15 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Cirurgião Responsável</label>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Cirurgião Responsável (opcional)</label>
               <select [(ngModel)]="novaSessaoResponsavelId" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
                 <option value="">Selecione o cirurgião...</option>
                 <option *ngFor="let prof of profissionais" [value]="prof.id">{{ prof.nome }}</option>
               </select>
             </div>
             <div class="flex items-end">
-              <button (click)="criarSessao()" [disabled]="loading" class="w-full h-10 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-lg text-sm transition-colors disabled:opacity-50">Criar Sessão</button>
+              <button (click)="criarSessao()" [disabled]="loading" class="w-full h-10 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-lg text-sm transition-colors disabled:opacity-50">{{ sessaoEmEdicaoId ? 'Salvar Sessão' : 'Criar Sessão' }}</button>
+              <button *ngIf="sessaoEmEdicaoId" (click)="cancelarEdicaoSessao()" type="button" class="ml-2 h-10 px-3 border border-slate-300 text-slate-700 rounded-lg text-sm">Cancelar</button>
             </div>
           </div>
         </div>
@@ -139,12 +147,14 @@
           <div class="p-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center cursor-pointer" (click)="sessaoSelecionadaId = sessao.id">
             <div>
               <span class="font-medium text-slate-800">{{ sessao.data | date:'dd/MM/yyyy' }}</span>
-              <span class="text-slate-500 text-xs ml-2">{{ sessao.hora_inicio?.slice(0,5) }} às {{ sessao.hora_fim?.slice(0,5) }}</span>
+              <span class="text-slate-500 text-xs ml-2">{{ sessao.hora_inicio.slice(0,5) }} às {{ sessao.hora_fim.slice(0,5) }}</span>
+              <span class="text-slate-500 text-xs ml-2">{{ sessao.sala_nome || 'Sala não informada' }}</span>
             </div>
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset" [ngClass]="getBadgeClass(sessao.status)">
                 {{ sessao.status | rotuloEnum }}
               </span>
+              <button *ngIf="sessao.status === 'RASCUNHO' && !sessao.itens?.length" (click)="iniciarEdicaoSessao(sessao); $event.stopPropagation()" class="text-xs bg-sky-100 text-sky-700 hover:bg-sky-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">Editar</button>
               <button *ngIf="sessao.status === 'RASCUNHO'" (click)="consolidarSessao(sessao.id); $event.stopPropagation()" class="text-xs bg-green-100 text-green-700 hover:bg-green-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">Consolidar</button>
               <button *ngIf="sessao.status === 'RASCUNHO'" (click)="abrirModalPreenchimento(sessao.id); $event.stopPropagation()" class="text-xs bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">✨ Auto-preencher</button>
               <button *ngIf="sessao.status === 'RASCUNHO'" (click)="cancelarSessao(sessao.id); $event.stopPropagation()" class="text-xs bg-red-100 text-red-700 hover:bg-red-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">Cancelar</button>

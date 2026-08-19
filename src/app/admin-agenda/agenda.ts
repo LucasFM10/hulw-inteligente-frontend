@@ -9,6 +9,7 @@ export interface SalaCirurgica {
   codigo?: string;
   descricao?: string;
   ativa: boolean;
+  especialidade_ids: string[];
 }
 
 export interface Profissional {
@@ -32,11 +33,12 @@ export interface AgendaCirurgica {
 export interface SessaoCirurgica {
   id: string;
   agenda_id: string;
+  especialidade_id: string;
   data: string;
-  hora_inicio?: string;
-  hora_fim?: string;
-  sala_id?: string;
-  responsavel_id?: string;
+  hora_inicio: string;
+  hora_fim: string;
+  sala_id: string;
+  responsavel_id?: string | null;
   status: string;
   observacoes?: string;
   sala_nome?: string;
@@ -297,8 +299,9 @@ export class AgendaService {
 
   // --- Auxiliares ---
 
-  listarSalas(): Observable<SalaCirurgica[]> {
-    return this.http.get<SalaCirurgica[]>(`${CONFIG.API_URL}/admin/salas-cirurgicas`);
+  listarSalas(especialidadeId?: string): Observable<SalaCirurgica[]> {
+    const params = especialidadeId ? new HttpParams().set('especialidade_id', especialidadeId) : undefined;
+    return this.http.get<SalaCirurgica[]>(`${CONFIG.API_URL}/admin/salas-cirurgicas`, { params });
   }
 
   listarProfissionais(): Observable<Profissional[]> {

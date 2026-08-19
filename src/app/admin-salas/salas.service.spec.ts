@@ -20,6 +20,7 @@ describe('SalasService', () => {
     bloco_cirurgico: 'Bloco A',
     andar: '1º Andar',
     capacidade_anestesia: 'Geral',
+    especialidade_ids: ['esp-1'],
   };
 
   beforeEach(() => {

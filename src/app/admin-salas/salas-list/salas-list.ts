@@ -23,6 +23,8 @@ export class SalasList implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   salas: SalaCirurgica[] = [];
+  especialidades: { id: string; nome: string }[] = [];
+  especialidadeIdsSelecionadas = new Set<string>();
   isLoading = false;
   errorMessage: string | null = null;
   successMessage: string | null = null;
@@ -54,6 +56,12 @@ export class SalasList implements OnInit {
 
   ngOnInit(): void {
     this.carregarSalas();
+    this.salasService.listarEspecialidades().subscribe({
+      next: (dados) => {
+        this.especialidades = dados;
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   get salasExibidas(): SalaCirurgica[] {
@@ -89,6 +97,7 @@ export class SalasList implements OnInit {
     this.isEditing = false;
     this.editingSalaId = null;
     this.modalError = null;
+    this.especialidadeIdsSelecionadas.clear();
     this.salaForm.reset({
       nome: '',
       codigo: '',
@@ -106,6 +115,7 @@ export class SalasList implements OnInit {
     this.isEditing = true;
     this.editingSalaId = sala.id;
     this.modalError = null;
+    this.especialidadeIdsSelecionadas = new Set(sala.especialidade_ids || []);
     this.salaForm.patchValue({
       nome: sala.nome,
       codigo: sala.codigo || '',
@@ -124,6 +134,19 @@ export class SalasList implements OnInit {
       this.isModalOpen = false;
       this.modalError = null;
     }
+  }
+
+  alternarEspecialidade(especialidadeId: string, marcada: boolean): void {
+    if (marcada) {
+      this.especialidadeIdsSelecionadas.add(especialidadeId);
+    } else {
+      this.especialidadeIdsSelecionadas.delete(especialidadeId);
+    }
+  }
+
+  nomesEspecialidades(sala: SalaCirurgica): string {
+    const ids = new Set(sala.especialidade_ids || []);
+    return this.especialidades.filter((item) => ids.has(item.id)).map((item) => item.nome).join(', ') || '-';
   }
 
   salvarSala(): void {
@@ -154,6 +177,7 @@ export class SalasList implements OnInit {
         andar: formValues.andar ? formValues.andar.trim() : null,
         capacidade_anestesia: formValues.capacidade_anestesia ? formValues.capacidade_anestesia.trim() : null,
         ativa: formValues.ativa,
+        especialidade_ids: Array.from(this.especialidadeIdsSelecionadas),
       };
 
       this.salasService.atualizarSala(this.editingSalaId, payload).subscribe({
@@ -186,6 +210,7 @@ export class SalasList implements OnInit {
         andar: formValues.andar ? formValues.andar.trim() : null,
         capacidade_anestesia: formValues.capacidade_anestesia ? formValues.capacidade_anestesia.trim() : null,
         ativa: formValues.ativa ?? true,
+        especialidade_ids: Array.from(this.especialidadeIdsSelecionadas),
       };
 
       this.salasService.criarSala(payload).subscribe({

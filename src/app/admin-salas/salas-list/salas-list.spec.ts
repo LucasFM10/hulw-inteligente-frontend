@@ -23,6 +23,7 @@ describe('SalasList', () => {
       bloco_cirurgico: 'Bloco A',
       andar: '1º Andar',
       capacidade_anestesia: 'Geral',
+      especialidade_ids: ['esp-1'],
     },
     {
       id: 'sala-uuid-2',
@@ -34,6 +35,7 @@ describe('SalasList', () => {
       bloco_cirurgico: 'Bloco B',
       andar: '2º Andar',
       capacidade_anestesia: 'Local',
+      especialidade_ids: [],
     },
   ];
 
@@ -49,6 +51,7 @@ describe('SalasList', () => {
   });
 
   afterEach(() => {
+    httpMock.match(`${CONFIG.API_URL}/admin/especialidades`).forEach((req) => req.flush([]));
     httpMock.verify();
   });
 
