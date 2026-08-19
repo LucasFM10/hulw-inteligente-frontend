@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { AgendaService, AgendaCirurgica, SessaoCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate, StatusDesfechoCirurgico, RegistrarDesfechoRequest, DesfechoCirurgicoResponse } from '../agenda';
+import { AgendaService, AgendaCirurgica, SessaoCirurgica, ItemAgendaCirurgica, EntradaFilaElegivel, SalaCirurgica, Profissional, StatusProntidaoOperacional, CategoriaImpedimentoProntidao, ProntidaoOperacionalUpdate, StatusDesfechoCirurgico, RegistrarDesfechoRequest, DesfechoCirurgicoResponse, AlteracaoAgenda } from '../agenda';
 
 
 import { AdminSidebarComponent } from '../../components/admin-sidebar/admin-sidebar.component';
@@ -79,6 +79,9 @@ export class AgendaDetail implements OnInit {
   
   erroModal = '';
   loadingModal = false;
+  justificativaAjuste = '';
+  alteracoesAgenda: AlteracaoAgenda[] = [];
+  historicoAberto = false;
 
   // --- Modal Preenchimento Automático (Fase 7) ---
   modalPreenchimentoAberto = false;
@@ -551,13 +554,9 @@ export class AgendaDetail implements OnInit {
       alert('Selecione uma sessão para adicionar o paciente.');
       return;
     }
-    const sessao = this.getSessaoSelecionada();
-    if (sessao && !sessao.responsavel_id) {
-      alert('Esta sessão não possui cirurgião responsável. Edite a sessão antes de adicionar pacientes.');
-      return;
-    }
     this.pacienteAdicionando = paciente;
     this.erroModal = '';
+    this.justificativaAjuste = '';
     this.formItem = { horario_inicio: '', horario_fim: '', medico_id: '', sala_id: '', observacoes: '' };
     this.modalAdicionarAberto = true;
   }
@@ -581,32 +580,21 @@ export class AgendaDetail implements OnInit {
 
   confirmarAdicionarItem() {
     if (!this.pacienteAdicionando || !this.sessaoSelecionadaId) return;
-    
-    // Na criação não exigimos horários locais (Backend calcula)
-    if (!this.formItem.sala_id) {
-        this.erroModal = 'A seleção da sala é obrigatória.';
-        return;
+    const justificativa = this.justificativaAjuste.trim();
+    if (!justificativa) {
+      this.erroModal = 'Informe a justificativa da inclusão.';
+      return;
     }
     
     this.loadingModal = true;
     
-    // Preparar payload
-    const payload: any = { entrada_fila_id: this.pacienteAdicionando.id };
-    // Horário é omitido na criação automática
-    // if (this.formItem.horario_inicio) payload.horario_inicio = this.formItem.horario_inicio;
-    // if (this.formItem.horario_fim) payload.horario_fim = this.formItem.horario_fim;
+    const payload: any = { entrada_fila_id: this.pacienteAdicionando.id, justificativa };
     if (this.formItem.medico_id) payload.medico_id = this.formItem.medico_id;
-    if (this.formItem.sala_id) payload.sala_id = this.formItem.sala_id;
-    if (this.formItem.observacoes) payload.observacoes = this.formItem.observacoes;
 
     this.agendaService.adicionarItem(this.sessaoSelecionadaId, payload).subscribe({
-      next: (novoItem) => {
+      next: (resultado) => {
         const sessao = this.agenda?.sessoes?.find(s => s.id === this.sessaoSelecionadaId);
-        if (sessao) {
-          if (!sessao.itens) sessao.itens = [];
-          sessao.itens.push(novoItem);
-          this.ordenarItens(sessao.itens);
-        }
+        if (sessao) sessao.itens = resultado.itens;
         this.todasElegiveis = this.todasElegiveis.filter(e => e.id !== this.pacienteAdicionando!.id);
         this.aplicarBuscaElegiveis();
         
@@ -638,6 +626,7 @@ export class AgendaDetail implements OnInit {
     this.itemEmEdicao = item;
     this.itemSessaoId = sessaoId;
     this.erroModal = '';
+    this.justificativaAjuste = '';
     this.formItem = {
       horario_inicio: item.horario_inicio ? item.horario_inicio.substring(0, 5) : '',
       horario_fim: item.horario_fim ? item.horario_fim.substring(0, 5) : '',
@@ -656,27 +645,22 @@ export class AgendaDetail implements OnInit {
 
   confirmarEditarItem() {
     if (!this.itemEmEdicao || !this.itemSessaoId) return;
-    if (!this.validarHorariosEdicao()) return;
+    const justificativa = this.justificativaAjuste.trim();
+    if (!this.formItem.medico_id) {
+      this.erroModal = 'Selecione o novo profissional.';
+      return;
+    }
+    if (!justificativa) {
+      this.erroModal = 'Informe a justificativa da troca de profissional.';
+      return;
+    }
     
     this.loadingModal = true;
     
-    const payload: any = {};
-    if (this.formItem.horario_inicio) payload.horario_inicio = this.formItem.horario_inicio.slice(0, 5) + ':00';
-    if (this.formItem.horario_fim) payload.horario_fim = this.formItem.horario_fim.slice(0, 5) + ':00';
-    payload.medico_id = this.formItem.medico_id || null;
-    payload.sala_id = this.formItem.sala_id || null;
-    payload.observacoes = this.formItem.observacoes || null;
-
-    this.agendaService.atualizarItem(this.itemSessaoId, this.itemEmEdicao.id, payload).subscribe({
-      next: (itemAtualizado) => {
+    this.agendaService.trocarProfissional(this.itemEmEdicao.id, this.formItem.medico_id, justificativa).subscribe({
+      next: (resultado) => {
         const sessao = this.agenda?.sessoes?.find(s => s.id === this.itemSessaoId);
-        if (sessao && sessao.itens) {
-          const index = sessao.itens.findIndex(i => i.id === itemAtualizado.id);
-          if (index !== -1) {
-            sessao.itens[index] = itemAtualizado;
-            this.ordenarItens(sessao.itens);
-          }
-        }
+        if (sessao) sessao.itens = resultado.itens;
         
         this.fecharModalEditar();
         this.sucesso = 'Dados do paciente atualizados com sucesso!';
@@ -711,6 +695,7 @@ export class AgendaDetail implements OnInit {
     this.itemSubstituicaoSessaoId = sessaoId;
     this.substitutos = [];
     this.erroModal = '';
+    this.justificativaAjuste = '';
     this.modalSubstitutosAberto = true;
     this.loadingModal = true;
     
@@ -737,18 +722,17 @@ export class AgendaDetail implements OnInit {
 
   confirmarSubstituicao(novoPaciente: EntradaFilaElegivel) {
     if (!this.itemSubstituicao || !this.itemSubstituicaoSessaoId) return;
-    if (!confirm(`Deseja substituir ${this.itemSubstituicao.paciente_nome} por ${novoPaciente.paciente_nome} neste horário?`)) return;
+    const justificativa = this.justificativaAjuste.trim();
+    if (!justificativa) {
+      this.erroModal = 'Informe a justificativa da substituição.';
+      return;
+    }
     
     this.loadingModal = true;
-    this.agendaService.substituirItem(this.itemSubstituicaoSessaoId, this.itemSubstituicao.id, novoPaciente.id).subscribe({
-      next: (itemAtualizado) => {
+    this.agendaService.substituirItem(this.itemSubstituicaoSessaoId, this.itemSubstituicao.id, novoPaciente.id, justificativa).subscribe({
+      next: (resultado) => {
         const sessao = this.agenda?.sessoes?.find(s => s.id === this.itemSubstituicaoSessaoId);
-        if (sessao && sessao.itens) {
-          const index = sessao.itens.findIndex(i => i.id === itemAtualizado.id);
-          if (index !== -1) {
-            sessao.itens[index] = itemAtualizado;
-          }
-        }
+        if (sessao) sessao.itens = resultado.itens;
         
         this.carregarElegiveis(); // Reload elegiveis
         this.fecharModalSubstituir();
@@ -792,15 +776,14 @@ export class AgendaDetail implements OnInit {
   }
 
   removerItem(sessaoId: string, item: ItemAgendaCirurgica) {
-    if (!confirm('Tem certeza que deseja remover este paciente da sessão?')) return;
+    const justificativa = this.solicitarJustificativa('Justificativa da remoção:');
+    if (!justificativa) return;
     
     this.loading = true;
-    this.agendaService.removerItem(sessaoId, item.id).subscribe({
-      next: () => {
+    this.agendaService.removerItem(sessaoId, item.id, justificativa).subscribe({
+      next: (resultado) => {
         const sessao = this.agenda?.sessoes?.find(s => s.id === sessaoId);
-        if (sessao && sessao.itens) {
-          sessao.itens = sessao.itens.filter(i => i.id !== item.id);
-        }
+        if (sessao) sessao.itens = resultado.itens;
         this.carregarElegiveis();
         this.loading = false;
         this.cdr.detectChanges();
@@ -1110,6 +1093,11 @@ export class AgendaDetail implements OnInit {
     // mas se misturar com cancelados fica estranho visualmente. Vamos assumir q o backend resolve. 
     // Mover localmente primeiro:
     moveItemInArray(sessao.itens!, event.previousIndex, event.currentIndex);
+    const justificativa = this.solicitarJustificativa('Justificativa da reordenação:');
+    if (!justificativa) {
+      moveItemInArray(sessao.itens!, event.currentIndex, event.previousIndex);
+      return;
+    }
 
     // Pegar apenas os IDs dos itens validos, mantendo a nova ordem visual
     const itemIdsOrdenados = sessao.itens!
@@ -1118,11 +1106,11 @@ export class AgendaDetail implements OnInit {
 
     // Enviar pro backend
     this.loading = true;
-    this.agendaService.reordenarItens(sessao.id, itemIdsOrdenados).subscribe({
-      next: (itensAtualizados) => {
+    this.agendaService.reordenarItens(sessao.id, itemIdsOrdenados, justificativa).subscribe({
+      next: (resultado) => {
         // O backend retorna apenas os itens válidos. Precisamos mesclar com os cancelados q ficaram na sessão.
         const itensCancelados = sessao.itens!.filter(i => !validStatuses.includes(i.status));
-        sessao.itens = [...itensAtualizados, ...itensCancelados]; // Cancelados ficam no final pro padrao
+        sessao.itens = [...resultado.itens, ...itensCancelados]; // Cancelados ficam no final pro padrao
         this.ordenarItens(sessao.itens); // ordenarItens original pode interferir se ordenar_por_ordem, entao vamos garantir:
         
         this.sucesso = 'Ordem atualizada com sucesso!';
@@ -1138,5 +1126,53 @@ export class AgendaDetail implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  moverItemParaOutraSessao(item: ItemAgendaCirurgica) {
+    const destinos = (this.agenda?.sessoes || []).filter(s => s.id !== item.sessao_id && s.status === 'RASCUNHO');
+    if (!destinos.length) {
+      this.erro = 'Não existe outra sessão em rascunho disponível.';
+      return;
+    }
+    const opcoes = destinos.map((s, i) => `${i + 1} - ${s.data} ${s.hora_inicio.slice(0, 5)} (${s.sala_nome || 'Sala'})`).join('\n');
+    const escolha = prompt(`Selecione a sessão de destino:\n${opcoes}`);
+    if (!escolha) return;
+    const destino = destinos[Number(escolha) - 1];
+    if (!destino) {
+      this.erro = 'Sessão de destino inválida.';
+      return;
+    }
+    const justificativa = this.solicitarJustificativa('Justificativa da mudança de sessão:');
+    if (!justificativa) return;
+    this.loading = true;
+    this.agendaService.moverItem(item.id, destino.id, justificativa).subscribe({
+      next: () => {
+        this.sucesso = 'Item movido e horários recalculados.';
+        this.carregarDados();
+      },
+      error: err => {
+        this.erro = err.error?.detail || 'Erro ao mover o item.';
+        this.loading = false;
+      },
+    });
+  }
+
+  alternarHistorico() {
+    this.historicoAberto = !this.historicoAberto;
+    if (!this.historicoAberto) return;
+    this.agendaService.listarAlteracoes(this.agendaId).subscribe({
+      next: alteracoes => this.alteracoesAgenda = alteracoes,
+      error: err => this.erro = err.error?.detail || 'Erro ao carregar o histórico.',
+    });
+  }
+
+  private solicitarJustificativa(rotulo: string): string | null {
+    const valor = prompt(rotulo);
+    const normalizado = valor?.trim();
+    if (!normalizado) {
+      if (valor !== null) this.erro = 'A justificativa é obrigatória.';
+      return null;
+    }
+    return normalizado;
   }
 }

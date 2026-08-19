@@ -36,4 +36,19 @@ describe('AgendaService', () => {
     });
     httpMock.verify();
   });
+
+  it('uses the auditable adjustment API with mandatory justification', () => {
+    const httpMock = TestBed.inject(HttpTestingController);
+    service.reordenarItens('sessao-1', ['item-2', 'item-1'], 'Ajuste operacional').subscribe();
+    const reorder = httpMock.expectOne(`${CONFIG.API_URL}/api/admin/agendas/sessoes/sessao-1/reordenar`);
+    expect(reorder.request.method).toBe('POST');
+    expect(reorder.request.body).toEqual({ item_ids: ['item-2', 'item-1'], justificativa: 'Ajuste operacional' });
+    reorder.flush({ alteracao: {}, itens: [] });
+
+    service.moverItem('item-1', 'sessao-2', 'Mudança de capacidade').subscribe();
+    const move = httpMock.expectOne(`${CONFIG.API_URL}/api/admin/agendas/itens/item-1/mover`);
+    expect(move.request.body).toEqual({ sessao_destino_id: 'sessao-2', justificativa: 'Mudança de capacidade' });
+    move.flush({ alteracao: {}, itens: [] });
+    httpMock.verify();
+  });
 });

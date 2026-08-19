@@ -24,6 +24,9 @@
           Cancelar Agenda
         </button>
       </div>
+      <button type="button" (click)="alternarHistorico()" class="mt-4 sm:mt-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        {{ historicoAberto ? 'Ocultar histórico' : 'Histórico de ajustes' }}
+      </button>
     </div>
   </div>
 
@@ -33,6 +36,19 @@
   <div *ngIf="sucesso" class="mb-4 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-sm">
     {{ sucesso }}
   </div>
+
+  <section *ngIf="historicoAberto" class="mb-6 border-y border-slate-200 bg-white py-4">
+    <h2 class="px-4 text-sm font-semibold text-slate-900">Histórico de ajustes</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-4 py-2">Tipo</th><th class="px-4 py-2">Justificativa</th><th class="px-4 py-2">Usuário</th><th class="px-4 py-2">Data</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngFor="let alteracao of alteracoesAgenda"><td class="px-4 py-3">{{ alteracao.tipo | rotuloEnum }}</td><td class="px-4 py-3">{{ alteracao.justificativa }}</td><td class="px-4 py-3 font-mono text-xs">{{ alteracao.alterado_por_id }}</td><td class="px-4 py-3">{{ alteracao.alterado_em | date:'dd/MM/yyyy HH:mm' }}</td></tr>
+          <tr *ngIf="!alteracoesAgenda.length"><td colspan="4" class="px-4 py-6 text-center text-slate-500">Nenhum ajuste registrado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
     
@@ -155,7 +171,6 @@
                 {{ sessao.status | rotuloEnum }}
               </span>
               <button *ngIf="sessao.status === 'RASCUNHO' && !sessao.itens?.length" (click)="iniciarEdicaoSessao(sessao); $event.stopPropagation()" class="text-xs bg-sky-100 text-sky-700 hover:bg-sky-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">Editar</button>
-              <button *ngIf="sessao.status === 'RASCUNHO'" (click)="consolidarSessao(sessao.id); $event.stopPropagation()" class="text-xs bg-green-100 text-green-700 hover:bg-green-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">Consolidar</button>
               <button *ngIf="sessao.status === 'RASCUNHO'" (click)="abrirModalPreenchimento(sessao.id); $event.stopPropagation()" class="text-xs bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">✨ Auto-preencher</button>
               <button *ngIf="sessao.status === 'RASCUNHO'" (click)="cancelarSessao(sessao.id); $event.stopPropagation()" class="text-xs bg-red-100 text-red-700 hover:bg-red-200 px-2 py-1 rounded transition-colors shadow-sm font-medium">Cancelar</button>
               <button *ngIf="sessao.status === 'RASCUNHO'" (click)="removerSessao(sessao.id); $event.stopPropagation()" class="text-slate-400 hover:text-red-600 transition-colors" title="Excluir Sessão">
@@ -207,6 +222,9 @@
                   </button>
                   <button *ngIf="agenda?.status === 'RASCUNHO' && sessao.status === 'RASCUNHO'" (click)="removerItem(sessao.id, item)" class="text-slate-400 hover:text-red-600 transition-colors" title="Remover Item">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                  <button *ngIf="agenda?.status === 'RASCUNHO' && sessao.status === 'RASCUNHO' && item.status !== 'CIRURGIA_CANCELADA' && item.status !== 'CIRURGIA_REALIZADA'" (click)="moverItemParaOutraSessao(item)" class="text-slate-500 hover:text-sky-700 transition-colors" title="Mover para outra sessão">
+                    <span aria-hidden="true">↗</span>
                   </button>
                 </div>
               </div>
@@ -338,21 +356,16 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Sala Cirúrgica</label>
-          <select [(ngModel)]="formItem.sala_id" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="">Selecione uma sala...</option>
-            <option *ngFor="let sala of salas" [value]="sala.id">{{ sala.nome }}</option>
-          </select>
-          <p class="text-xs text-slate-500 mt-1">A sala será validada automaticamente para evitar conflito de horário.</p>
-        </div>
-      </div>
-
-      
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Observações</label>
-        <textarea [(ngModel)]="formItem.observacoes" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Profissional</label>
+        <select [(ngModel)]="formItem.medico_id" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <option value="">Sem profissional definido</option>
+          <option *ngFor="let prof of profissionais" [value]="prof.id">{{ prof.nome }}</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Justificativa</label>
+        <textarea [(ngModel)]="justificativaAjuste" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
       </div>
     </div>
     
@@ -371,7 +384,7 @@
   <div class="relative w-full max-w-lg rounded-xl bg-white shadow-2xl ring-1 ring-slate-200">
     <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50 rounded-t-xl">
       <div>
-        <h3 class="text-lg font-semibold text-slate-900">Editar Detalhes do Paciente</h3>
+        <h3 class="text-lg font-semibold text-slate-900">Trocar Profissional</h3>
         <p class="text-sm text-slate-500">{{ itemEmEdicao?.paciente_nome }}</p>
       </div>
       <button (click)="fecharModalEditar()" class="text-slate-400 hover:text-slate-500 rounded-lg p-1.5 hover:bg-slate-100 transition-colors">
@@ -382,29 +395,6 @@
     <div class="p-6 space-y-4">
       <div *ngIf="erroModal" class="p-3 bg-red-50 text-red-700 text-sm rounded border border-red-200">{{ erroModal }}</div>
       
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Horário Início</label>
-          <input [ngxTimepicker]="pickerInicioItem" [format]="24" readonly [value]="formItem.horario_inicio" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer" placeholder="--:--">
-          <ngx-material-timepicker #pickerInicioItem (timeSet)="formItem.horario_inicio = $event"></ngx-material-timepicker>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Horário Fim</label>
-          <input [ngxTimepicker]="pickerFimItem" [format]="24" readonly [value]="formItem.horario_fim" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer" placeholder="--:--">
-          <ngx-material-timepicker #pickerFimItem (timeSet)="formItem.horario_fim = $event"></ngx-material-timepicker>
-        </div>
-      </div>
-      
-      <div class="grid grid-cols-1 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Sala Cirúrgica</label>
-          <select [(ngModel)]="formItem.sala_id" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="">Selecione uma sala...</option>
-            <option *ngFor="let sala of salas" [value]="sala.id">{{ sala.nome }}</option>
-          </select>
-        </div>
-      </div>
-      
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1">Profissional (Cirurgião)</label>
         <select [(ngModel)]="formItem.medico_id" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -412,10 +402,9 @@
           <option *ngFor="let prof of profissionais" [value]="prof.id">{{ prof.nome }}</option>
         </select>
       </div>
-      
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Observações</label>
-        <textarea [(ngModel)]="formItem.observacoes" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Justificativa</label>
+        <textarea [(ngModel)]="justificativaAjuste" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
       </div>
     </div>
     
@@ -443,6 +432,10 @@
     
     <div class="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
       <div *ngIf="erroModal" class="p-3 bg-red-50 text-red-700 text-sm rounded border border-red-200">{{ erroModal }}</div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Justificativa</label>
+        <textarea [(ngModel)]="justificativaAjuste" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+      </div>
       
       <div *ngIf="loadingModal" class="text-center py-8 text-slate-500">
         Buscando os melhores substitutos...

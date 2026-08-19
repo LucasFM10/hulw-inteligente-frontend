@@ -27,6 +27,8 @@ export interface AgendaCirurgica {
   especialidade_nome?: string;
   status: string;
   observacoes?: string;
+  consolidado_em?: string | null;
+  consolidado_por_id?: string | null;
   sessoes?: SessaoCirurgica[];
 }
 
@@ -174,12 +176,33 @@ export interface EntradaFilaElegivel {
   status_busca_ativa?: string;
 }
 
+export type TipoAlteracaoAgenda = 'INCLUSAO' | 'REMOCAO' | 'SUBSTITUICAO' | 'REORDENACAO' | 'TROCA_PROFISSIONAL' | 'MUDANCA_SESSAO';
+
+export interface AlteracaoAgenda {
+  id: string;
+  agenda_id: string;
+  sessao_id?: string | null;
+  item_agenda_id?: string | null;
+  tipo: TipoAlteracaoAgenda;
+  estado_anterior_json: Record<string, unknown>;
+  estado_posterior_json: Record<string, unknown>;
+  justificativa: string;
+  alterado_por_id: string;
+  alterado_em: string;
+}
+
+export interface ResultadoAjusteAgenda {
+  alteracao: AlteracaoAgenda;
+  itens: ItemAgendaCirurgica[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AgendaService {
   private http = inject(HttpClient);
   private apiUrl = `${CONFIG.API_URL}/admin/agendas`;
+  private ajustesUrl = `${CONFIG.API_URL}/api/admin/agendas`;
 
   // --- Endpoints Básicos ---
   listarAgendas(filtros?: any): Observable<AgendaCirurgica[]> {
@@ -235,20 +258,20 @@ export class AgendaService {
   }
 
   // --- Itens da Sessão ---
-  adicionarItem(sessaoId: string, payload: Partial<ItemAgendaCirurgica>): Observable<ItemAgendaCirurgica> {
-    return this.http.post<ItemAgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens`, payload);
+  adicionarItem(sessaoId: string, payload: { entrada_fila_id: string; medico_id?: string; ordem?: number; justificativa: string }): Observable<ResultadoAjusteAgenda> {
+    return this.http.post<ResultadoAjusteAgenda>(`${this.ajustesUrl}/sessoes/${sessaoId}/itens`, payload);
   }
 
   atualizarItem(sessaoId: string, itemId: string, payload: Partial<ItemAgendaCirurgica>): Observable<ItemAgendaCirurgica> {
     return this.http.patch<ItemAgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}`, payload);
   }
 
-  removerItem(sessaoId: string, itemId: string): Observable<any> {
-    return this.http.delete(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}`);
+  removerItem(_sessaoId: string, itemId: string, justificativa: string): Observable<ResultadoAjusteAgenda> {
+    return this.http.post<ResultadoAjusteAgenda>(`${this.ajustesUrl}/itens/${itemId}/remover`, { justificativa });
   }
 
-  reordenarItens(sessaoId: string, itemIds: string[]): Observable<ItemAgendaCirurgica[]> {
-    return this.http.post<ItemAgendaCirurgica[]>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/reordenar`, { item_ids: itemIds });
+  reordenarItens(sessaoId: string, itemIds: string[], justificativa: string): Observable<ResultadoAjusteAgenda> {
+    return this.http.post<ResultadoAjusteAgenda>(`${this.ajustesUrl}/sessoes/${sessaoId}/reordenar`, { item_ids: itemIds, justificativa });
   }
 
   // --- Fase 7: Sugestão e Auto-preenchimento CP-SAT ---
@@ -274,10 +297,29 @@ export class AgendaService {
     return this.http.get<EntradaFilaElegivel[]>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/substitutos`);
   }
 
-  substituirItem(sessaoId: string, itemId: string, novaEntradaFilaId: string): Observable<ItemAgendaCirurgica> {
-    return this.http.post<ItemAgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/itens/${itemId}/substituir`, {
-      nova_entrada_fila_id: novaEntradaFilaId
+  substituirItem(_sessaoId: string, itemId: string, novaEntradaFilaId: string, justificativa: string): Observable<ResultadoAjusteAgenda> {
+    return this.http.post<ResultadoAjusteAgenda>(`${this.ajustesUrl}/itens/${itemId}/substituir`, {
+      nova_entrada_fila_id: novaEntradaFilaId,
+      justificativa,
     });
+  }
+
+  trocarProfissional(itemId: string, profissionalId: string, justificativa: string): Observable<ResultadoAjusteAgenda> {
+    return this.http.post<ResultadoAjusteAgenda>(`${this.ajustesUrl}/itens/${itemId}/profissional`, {
+      profissional_id: profissionalId,
+      justificativa,
+    });
+  }
+
+  moverItem(itemId: string, sessaoDestinoId: string, justificativa: string): Observable<ResultadoAjusteAgenda> {
+    return this.http.post<ResultadoAjusteAgenda>(`${this.ajustesUrl}/itens/${itemId}/mover`, {
+      sessao_destino_id: sessaoDestinoId,
+      justificativa,
+    });
+  }
+
+  listarAlteracoes(agendaId: string): Observable<AlteracaoAgenda[]> {
+    return this.http.get<AlteracaoAgenda[]>(`${this.ajustesUrl}/${agendaId}/alteracoes`);
   }
 
   // --- Fase 5: Confirmação ---

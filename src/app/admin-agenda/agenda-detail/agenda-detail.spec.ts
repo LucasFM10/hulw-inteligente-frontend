@@ -45,6 +45,21 @@ describe('AgendaDetail - Prontidão Operacional', () => {
     expect(component).toBeTruthy();
   });
 
+  it('blocks inclusion without an adjustment justification', () => {
+    component.pacienteAdicionando = {
+      id: 'entrada-1', paciente_nome: 'Paciente', telefone: '', prioridade: 'SEM',
+      medida_judicial: false, data_entrada: '2026-01-01', tempo_espera_dias: 1, posicao_fila: 1,
+    };
+    component.sessaoSelecionadaId = 'sessao-1';
+    component.justificativaAjuste = '   ';
+    const spy = vitest.spyOn(agendaService, 'adicionarItem');
+
+    component.confirmarAdicionarItem();
+
+    expect(spy).not.toHaveBeenCalled();
+    expect(component.erroModal).toContain('justificativa');
+  });
+
   it('should map prontidao status to Portuguese labels', () => {
     expect(component.getProntidaoStatusLabel('NAO_AVALIADO')).toBe('Não avaliado');
     expect(component.getProntidaoStatusLabel('PENDENTE')).toBe('Pendente');
