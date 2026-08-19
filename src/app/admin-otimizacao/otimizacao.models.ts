@@ -270,3 +270,21 @@ export interface AprovarPropostaResponse {
   status: StatusPropostaProgramacao;
   mensagem: string;
 }
+
+export interface AplicarPropostaRequest {
+  versao_aprovada_id: string;
+}
+
+export interface AplicarPropostaResponse {
+  proposta_id: string;
+  versao_aprovada_id: string;
+  aprovacao_id: string;
+  agenda_ids: string[];
+  sessao_ids: string[];
+  itens_agenda_ids: string[];
+  aplicado_por_id: string;
+  aplicado_em: string;
+  idempotente: boolean;
+  status: StatusPropostaProgramacao;
+  mensagem: string;
+}

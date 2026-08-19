@@ -631,8 +631,8 @@
         {{ loadingModal ? 'Gerando...' : 'Gerar sugestão' }}
       </button>
       <button *ngIf="resultadoPreenchimento" (click)="fecharModalPreenchimento()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md shadow-sm transition-colors">Cancelar</button>
-      <button *ngIf="resultadoPreenchimento" (click)="aplicarPropostaSugestao()" [disabled]="loadingModal" class="px-4 py-2 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-md shadow-sm transition-colors disabled:opacity-50">
-        {{ loadingModal ? 'Aplicando...' : 'Aplicar à sessão' }}
+      <button *ngIf="resultadoPreenchimento" (click)="revisarPropostaSugestao()" class="px-4 py-2 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-md shadow-sm transition-colors">
+        Revisar proposta
       </button>
     </div>
     </div>

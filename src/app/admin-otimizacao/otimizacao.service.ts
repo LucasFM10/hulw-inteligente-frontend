@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CONFIG } from '../constants';
 import {
+  AplicarPropostaRequest,
+  AplicarPropostaResponse,
   AprovarPropostaRequest,
   AprovarPropostaResponse,
   ComparacaoVersoes,
@@ -47,6 +49,13 @@ export class OtimizacaoService {
     payload: AprovarPropostaRequest,
   ): Observable<AprovarPropostaResponse> {
     return this.http.post<AprovarPropostaResponse>(`${this.baseUrl}/propostas/${propostaId}/aprovar`, payload);
+  }
+
+  aplicarProposta(
+    propostaId: string,
+    payload: AplicarPropostaRequest,
+  ): Observable<AplicarPropostaResponse> {
+    return this.http.post<AplicarPropostaResponse>(`${this.baseUrl}/propostas/${propostaId}/aplicar`, payload);
   }
 
   listarEspecialidades(): Observable<EspecialidadeResumo[]> {

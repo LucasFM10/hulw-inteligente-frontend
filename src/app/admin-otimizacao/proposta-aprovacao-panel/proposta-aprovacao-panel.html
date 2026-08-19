@@ -22,7 +22,7 @@
       </ul>
     </div>
 
-    <form class="mt-4 grid gap-3" [formGroup]="form" (ngSubmit)="enviar()">
+    <form *ngIf="podeAprovar" class="mt-4 grid gap-3" [formGroup]="form" (ngSubmit)="enviar()">
       <label class="grid gap-1 text-sm">
         <span class="font-medium text-slate-700">Observacao</span>
         <textarea rows="3" formControlName="observacao" class="rounded-md border border-slate-300 px-3 py-2 text-sm"></textarea>
@@ -49,9 +49,23 @@
       </div>
     </form>
 
+    <div *ngIf="podeAplicar" class="mt-4 border-t border-slate-100 pt-4">
+      <p class="text-sm text-slate-700">A proposta esta aprovada e ainda nao foi aplicada na agenda em rascunho.</p>
+      <div class="mt-3 flex justify-end">
+        <button type="button" class="rounded-md bg-sky-700 px-3 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="processandoAplicacao" (click)="aplicarNaAgenda()">
+          {{ processandoAplicacao ? 'Aplicando...' : 'Aplicar a agenda' }}
+        </button>
+      </div>
+    </div>
+
     <div *ngIf="resultado" class="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-800" aria-live="polite">
       <p class="font-medium">{{ resultado.mensagem }}</p>
       <p class="mt-1">Status {{ resultado.status | rotuloEnum }}. A aplicacao na agenda e uma etapa posterior.</p>
+    </div>
+
+    <div *ngIf="resultadoAplicacao" class="mt-4 rounded-md border border-sky-200 bg-sky-50 px-3 py-3 text-sm text-sky-800" aria-live="polite">
+      <p class="font-medium">{{ resultadoAplicacao.mensagem }}</p>
+      <p class="mt-1">{{ resultadoAplicacao.itens_agenda_ids.length }} item(ns) aplicado(s) em {{ resultadoAplicacao.sessao_ids.length }} sessao(oes).</p>
     </div>
   </div>
 </section>

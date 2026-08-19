@@ -38,4 +38,31 @@ describe('PropostaAprovacaoPanel', () => {
     });
     expect(payload).not.toHaveProperty('confirmar_conversao');
   });
+
+  it('deve separar aplicacao da aprovacao', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PropostaAprovacaoPanel],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PropostaAprovacaoPanel);
+    const component = fixture.componentInstance;
+    component.proposta = {
+      status: 'APROVADA',
+      conflitos: [],
+      versoes: [{
+        id: 'versao-aprovada',
+        numero_versao: 2,
+        origem: 'REVISAO_MANUAL',
+        criada_em: '2026-08-19T12:00:00Z',
+        eh_versao_corrente: true,
+      }],
+    } as unknown as PropostaOtimizacaoDetalhe;
+    let payload: unknown;
+    component.aplicar.subscribe((valor) => payload = valor);
+
+    component.aplicarNaAgenda();
+
+    expect(component.podeAprovar).toBe(false);
+    expect(component.podeAplicar).toBe(true);
+    expect(payload).toEqual({ versao_aprovada_id: 'versao-aprovada' });
+  });
 });

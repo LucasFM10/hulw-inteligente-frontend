@@ -130,6 +130,11 @@ export interface ItemAgendaCirurgica {
   status: string;
   motivo_cancelamento?: string;
   observacoes?: string;
+  proposta_origem_id?: string | null;
+  versao_proposta_origem_id?: string | null;
+  item_proposta_origem_id?: string | null;
+  aplicado_por_id?: string | null;
+  aplicado_em?: string | null;
   paciente_nome?: string;
   procedimento?: string;
   medico_nome?: string;
@@ -249,10 +254,6 @@ export class AgendaService {
   // --- Fase 7: Sugestão e Auto-preenchimento CP-SAT ---
   gerarSugestaoSessao(sessaoId: string): Observable<any> {
     return this.http.post<any>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/gerar-sugestao`, {});
-  }
-
-  aplicarPropostaSessao(sessaoId: string, propostaId: string): Observable<AgendaCirurgica> {
-    return this.http.post<AgendaCirurgica>(`${CONFIG.API_URL}/admin/sessoes/${sessaoId}/aplicar-proposta`, { proposta_id: propostaId });
   }
 
   preencherAutomatico(sessaoId: string, payload: any): Observable<PreenchimentoAutomaticoResponse> {

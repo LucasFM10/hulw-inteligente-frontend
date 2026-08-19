@@ -961,26 +961,11 @@ export class AgendaDetail implements OnInit {
     });
   }
 
-  aplicarPropostaSugestao() {
-    if (!this.resultadoPreenchimento?.proposta_id || !this.preenchimentoSessaoId) return;
-    this.loadingModal = true;
-    this.erroModal = '';
-    this.agendaService.aplicarPropostaSessao(this.preenchimentoSessaoId, this.resultadoPreenchimento.proposta_id).subscribe({
-      next: (agendaAtualizada) => {
-        this.agenda = agendaAtualizada;
-        this.sucesso = 'Proposta de sugestão aplicada com sucesso!';
-        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 4000);
-        this.fecharModalPreenchimento();
-        this.carregarDados();
-        this.loadingModal = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.erroModal = err.error?.detail || 'Erro ao aplicar proposta na sessão.';
-        this.loadingModal = false;
-        this.cdr.detectChanges();
-      }
-    });
+  revisarPropostaSugestao() {
+    if (!this.resultadoPreenchimento?.proposta_id) return;
+    const propostaId = this.resultadoPreenchimento.proposta_id;
+    this.fecharModalPreenchimento();
+    this.router.navigate(['/admin/otimizacao/propostas', propostaId]);
   }
 
   executarPreenchimento() {

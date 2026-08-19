@@ -3,6 +3,8 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, injec
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import {
+  AplicarPropostaRequest,
+  AplicarPropostaResponse,
   AprovarPropostaRequest,
   AprovarPropostaResponse,
   ConflitoPropostaAnalise,
@@ -21,8 +23,11 @@ export class PropostaAprovacaoPanel implements OnChanges {
 
   @Input() proposta: PropostaOtimizacaoDetalhe | null = null;
   @Input() processando = false;
+  @Input() processandoAplicacao = false;
   @Input() resultado: AprovarPropostaResponse | null = null;
+  @Input() resultadoAplicacao: AplicarPropostaResponse | null = null;
   @Output() aprovar = new EventEmitter<AprovarPropostaRequest>();
+  @Output() aplicar = new EventEmitter<AplicarPropostaRequest>();
 
   readonly form = this.fb.group({
     confirmar_aprovacao: this.fb.control(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
@@ -59,6 +64,10 @@ export class PropostaAprovacaoPanel implements OnChanges {
       && this.bloqueantes.length === 0;
   }
 
+  get podeAplicar(): boolean {
+    return !!this.versaoCorrente && this.proposta?.status === 'APROVADA';
+  }
+
   enviar(): void {
     if (!this.podeAprovar || !this.versaoCorrente || this.processando) {
       return;
@@ -77,6 +86,13 @@ export class PropostaAprovacaoPanel implements OnChanges {
       observacao: valor.observacao?.trim() || null,
       justificativa: valor.observacao?.trim() || null,
     });
+  }
+
+  aplicarNaAgenda(): void {
+    if (!this.podeAplicar || !this.versaoCorrente || this.processandoAplicacao) {
+      return;
+    }
+    this.aplicar.emit({ versao_aprovada_id: this.versaoCorrente.id });
   }
 
   trackByConflito(index: number, conflito: ConflitoPropostaAnalise): string {

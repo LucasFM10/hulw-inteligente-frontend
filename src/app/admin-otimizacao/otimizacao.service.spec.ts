@@ -193,4 +193,30 @@ describe('OtimizacaoService', () => {
       mensagem: 'Aprovada',
     });
   });
+
+  it('deve aplicar exatamente a versao aprovada', () => {
+    const payload = { versao_aprovada_id: 'v2' };
+
+    service.aplicarProposta('prop-1', payload).subscribe((resposta) => {
+      expect(resposta.status).toBe('CONVERTIDA');
+      expect(resposta.itens_agenda_ids).toEqual(['item-agenda-1']);
+    });
+
+    const req = httpMock.expectOne(`${CONFIG.API_URL}/api/admin/otimizacao/propostas/prop-1/aplicar`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(payload);
+    req.flush({
+      proposta_id: 'prop-1',
+      versao_aprovada_id: 'v2',
+      aprovacao_id: 'aprov-1',
+      agenda_ids: ['agenda-1'],
+      sessao_ids: ['sessao-1'],
+      itens_agenda_ids: ['item-agenda-1'],
+      aplicado_por_id: 'aplicador-1',
+      aplicado_em: '2026-08-19T12:30:00Z',
+      idempotente: false,
+      status: 'CONVERTIDA',
+      mensagem: 'Aplicada',
+    });
+  });
 });

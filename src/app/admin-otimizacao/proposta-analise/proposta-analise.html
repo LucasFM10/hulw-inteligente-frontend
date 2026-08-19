@@ -241,8 +241,11 @@
                   <app-proposta-aprovacao-panel
                     [proposta]="proposta"
                     [processando]="processandoAprovacao"
+                    [processandoAplicacao]="processandoAplicacao"
                     [resultado]="resultadoAprovacao"
+                    [resultadoAplicacao]="resultadoAplicacao"
                     (aprovar)="aprovar($event)"
+                    (aplicar)="aplicar($event)"
                   ></app-proposta-aprovacao-panel>
                 </div>
 

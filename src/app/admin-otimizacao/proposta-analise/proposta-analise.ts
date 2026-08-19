@@ -8,6 +8,8 @@ import { PropostaComparacao } from '../proposta-comparacao/proposta-comparacao';
 import { PropostaConflitosPanel } from '../proposta-conflitos-panel/proposta-conflitos-panel';
 import { PropostaItemEditor } from '../proposta-item-editor/proposta-item-editor';
 import {
+  AplicarPropostaRequest,
+  AplicarPropostaResponse,
   AlteracaoRevisaoPropostaRequest,
   AprovarPropostaRequest,
   AprovarPropostaResponse,
@@ -71,12 +73,14 @@ export class PropostaAnalise implements OnInit {
   selecao: SelecaoExplicacao | null = null;
   itemEmEdicao: ItemPropostaAnalise | null = null;
   resultadoAprovacao: AprovarPropostaResponse | null = null;
+  resultadoAplicacao: AplicarPropostaResponse | null = null;
   loading = true;
   erro = '';
   erroAcao = '';
   mensagemAcao = '';
   processandoRevisao = false;
   processandoAprovacao = false;
+  processandoAplicacao = false;
   aba: 'agenda' | 'nao_alocadas' | 'conflitos' | 'historico' | 'aprovacao' | 'metricas' = 'agenda';
 
   ngOnInit(): void {
@@ -205,6 +209,30 @@ export class PropostaAnalise implements OnInit {
         this.erroAcao = erro?.status === 409
           ? (erro?.error?.detail || 'A aprovação foi bloqueada pelo backend.')
           : 'Não foi possível aprovar a proposta.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  aplicar(payload: AplicarPropostaRequest): void {
+    if (!this.proposta) {
+      return;
+    }
+    this.processandoAplicacao = true;
+    this.erroAcao = '';
+    this.mensagemAcao = '';
+    this.otimizacaoService.aplicarProposta(this.proposta.id, payload).subscribe({
+      next: (resposta) => {
+        this.resultadoAplicacao = resposta;
+        this.mensagemAcao = resposta.mensagem;
+        this.processandoAplicacao = false;
+        this.carregarProposta(this.proposta!.id);
+      },
+      error: (erro) => {
+        this.processandoAplicacao = false;
+        this.erroAcao = erro?.status === 403
+          ? 'Usuario sem autorizacao para aplicar esta proposta.'
+          : (erro?.error?.detail || 'Nao foi possivel aplicar a proposta na agenda.');
         this.cdr.detectChanges();
       },
     });
