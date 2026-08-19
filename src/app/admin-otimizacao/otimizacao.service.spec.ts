@@ -172,28 +172,25 @@ describe('OtimizacaoService', () => {
     });
   });
 
-  it('deve aprovar e converter proposta explicitamente', () => {
-    const payload = { versao_base_id: 'v2', confirmar_conversao: true, alertas_aceitos: false };
+  it('deve aprovar proposta sem aplica-la', () => {
+    const payload = { versao_base_id: 'v2', alertas_aceitos: false };
 
-    service.aprovarConverterProposta('prop-1', payload).subscribe((resposta) => {
-      expect(resposta.resultado.agenda_id).toBe('agenda-1');
+    service.aprovarProposta('prop-1', payload).subscribe((resposta) => {
+      expect(resposta.status).toBe('APROVADA');
     });
 
-    const req = httpMock.expectOne(`${CONFIG.API_URL}/api/admin/otimizacao/propostas/prop-1/aprovar-e-converter`);
+    const req = httpMock.expectOne(`${CONFIG.API_URL}/api/admin/otimizacao/propostas/prop-1/aprovar`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(payload);
     req.flush({
-      resultado: {
-        aprovacao_id: 'aprov-1',
-        proposta_id: 'prop-1',
-        versao_id: 'v2',
-        agenda_id: 'agenda-1',
-        sessoes_ids: ['sessao-1'],
-        itens_agenda_ids: ['item-agenda-1'],
-      },
+      aprovacao_id: 'aprov-1',
+      proposta_id: 'prop-1',
+      versao_id: 'v2',
+      aprovada_por_id: 'revisor-1',
+      aprovada_em: '2026-08-19T12:00:00Z',
       idempotente: false,
-      status: 'CONVERTIDA',
-      mensagem: 'Convertida',
+      status: 'APROVADA',
+      mensagem: 'Aprovada',
     });
   });
 });

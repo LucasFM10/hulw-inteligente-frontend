@@ -96,7 +96,7 @@ describe('PropostaAnalise', () => {
     listarSalas: ReturnType<typeof vi.fn>;
     listarProfissionais: ReturnType<typeof vi.fn>;
     revisarProposta: ReturnType<typeof vi.fn>;
-    aprovarConverterProposta: ReturnType<typeof vi.fn>;
+    aprovarProposta: ReturnType<typeof vi.fn>;
     compararVersoes: ReturnType<typeof vi.fn>;
   };
 
@@ -106,7 +106,7 @@ describe('PropostaAnalise', () => {
       listarSalas: vi.fn().mockReturnValue(of([{ id: 'sala-1', nome: 'Sala 01', codigo: 'S01', ativa: true }])),
       listarProfissionais: vi.fn().mockReturnValue(of([{ id: 'prof-1', nome: 'Cirurgiao', matricula: 'M1' }])),
       revisarProposta: vi.fn(),
-      aprovarConverterProposta: vi.fn(),
+      aprovarProposta: vi.fn(),
       compararVersoes: vi.fn(),
     };
 

@@ -9,8 +9,8 @@ import { PropostaConflitosPanel } from '../proposta-conflitos-panel/proposta-con
 import { PropostaItemEditor } from '../proposta-item-editor/proposta-item-editor';
 import {
   AlteracaoRevisaoPropostaRequest,
-  AprovarConverterPropostaRequest,
-  AprovarConverterPropostaResponse,
+  AprovarPropostaRequest,
+  AprovarPropostaResponse,
   DemandaNaoAlocadaAnalise,
   ExplicacaoDecisao,
   ItemPropostaAnalise,
@@ -70,7 +70,7 @@ export class PropostaAnalise implements OnInit {
   salasSemana: SalaSemana[] = [];
   selecao: SelecaoExplicacao | null = null;
   itemEmEdicao: ItemPropostaAnalise | null = null;
-  resultadoConversao: AprovarConverterPropostaResponse | null = null;
+  resultadoAprovacao: AprovarPropostaResponse | null = null;
   loading = true;
   erro = '';
   erroAcao = '';
@@ -181,16 +181,16 @@ export class PropostaAnalise implements OnInit {
     });
   }
 
-  aprovarConverter(payload: AprovarConverterPropostaRequest): void {
+  aprovar(payload: AprovarPropostaRequest): void {
     if (!this.proposta) {
       return;
     }
     this.processandoAprovacao = true;
     this.erroAcao = '';
     this.mensagemAcao = '';
-    this.otimizacaoService.aprovarConverterProposta(this.proposta.id, payload).subscribe({
+    this.otimizacaoService.aprovarProposta(this.proposta.id, payload).subscribe({
       next: (resposta) => {
-        this.resultadoConversao = resposta;
+        this.resultadoAprovacao = resposta;
         this.mensagemAcao = resposta.mensagem;
         this.processandoAprovacao = false;
         this.otimizacaoService.obterProposta(this.proposta!.id).subscribe({
@@ -204,7 +204,7 @@ export class PropostaAnalise implements OnInit {
         this.processandoAprovacao = false;
         this.erroAcao = erro?.status === 409
           ? (erro?.error?.detail || 'A aprovação foi bloqueada pelo backend.')
-          : 'Não foi possível aprovar e criar a agenda oficial.';
+          : 'Não foi possível aprovar a proposta.';
         this.cdr.detectChanges();
       },
     });

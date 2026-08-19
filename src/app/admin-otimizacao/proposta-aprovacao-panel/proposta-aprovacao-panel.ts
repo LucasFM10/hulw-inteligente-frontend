@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { RotuloEnumPipe } from '../../shared/pipes/rotulo-enum.pipe';
 import {
-  AprovarConverterPropostaRequest,
-  AprovarConverterPropostaResponse,
+  AprovarPropostaRequest,
+  AprovarPropostaResponse,
   ConflitoPropostaAnalise,
   PropostaOtimizacaoDetalhe,
   VersaoPropostaResumo,
@@ -14,7 +13,7 @@ import {
 @Component({
   selector: 'app-proposta-aprovacao-panel',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, RotuloEnumPipe],
+  imports: [CommonModule, ReactiveFormsModule, RotuloEnumPipe],
   templateUrl: './proposta-aprovacao-panel.html',
 })
 export class PropostaAprovacaoPanel implements OnChanges {
@@ -22,18 +21,18 @@ export class PropostaAprovacaoPanel implements OnChanges {
 
   @Input() proposta: PropostaOtimizacaoDetalhe | null = null;
   @Input() processando = false;
-  @Input() resultado: AprovarConverterPropostaResponse | null = null;
-  @Output() aprovar = new EventEmitter<AprovarConverterPropostaRequest>();
+  @Input() resultado: AprovarPropostaResponse | null = null;
+  @Output() aprovar = new EventEmitter<AprovarPropostaRequest>();
 
   readonly form = this.fb.group({
-    confirmar_conversao: this.fb.control(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
+    confirmar_aprovacao: this.fb.control(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
     alertas_aceitos: this.fb.control(false, { nonNullable: true }),
     observacao: this.fb.control<string | null>(null, [Validators.maxLength(2000)]),
   });
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['proposta']) {
-      this.form.reset({ confirmar_conversao: false, alertas_aceitos: false, observacao: null });
+      this.form.reset({ confirmar_aprovacao: false, alertas_aceitos: false, observacao: null });
     }
   }
 
@@ -74,7 +73,6 @@ export class PropostaAprovacaoPanel implements OnChanges {
     const valor = this.form.getRawValue();
     this.aprovar.emit({
       versao_base_id: this.versaoCorrente.id,
-      confirmar_conversao: valor.confirmar_conversao,
       alertas_aceitos: valor.alertas_aceitos,
       observacao: valor.observacao?.trim() || null,
       justificativa: valor.observacao?.trim() || null,

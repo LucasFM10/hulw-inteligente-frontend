@@ -253,25 +253,19 @@ export interface ComparacaoVersoes {
   alertas: number;
 }
 
-export interface AprovarConverterPropostaRequest {
+export interface AprovarPropostaRequest {
   versao_base_id: string;
-  confirmar_conversao: boolean;
   justificativa?: string | null;
   alertas_aceitos: boolean;
   observacao?: string | null;
 }
 
-export interface ResultadoConversaoAgenda {
+export interface AprovarPropostaResponse {
   aprovacao_id: string;
   proposta_id: string;
   versao_id: string;
-  agenda_id: string;
-  sessoes_ids: string[];
-  itens_agenda_ids: string[];
-}
-
-export interface AprovarConverterPropostaResponse {
-  resultado: ResultadoConversaoAgenda;
+  aprovada_por_id: string;
+  aprovada_em: string;
   idempotente: boolean;
   status: StatusPropostaProgramacao;
   mensagem: string;

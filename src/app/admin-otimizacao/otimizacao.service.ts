@@ -3,8 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CONFIG } from '../constants';
 import {
-  AprovarConverterPropostaRequest,
-  AprovarConverterPropostaResponse,
+  AprovarPropostaRequest,
+  AprovarPropostaResponse,
   ComparacaoVersoes,
   CriarVersaoRevisaoRequest,
   EspecialidadeResumo,
@@ -42,11 +42,11 @@ export class OtimizacaoService {
     );
   }
 
-  aprovarConverterProposta(
+  aprovarProposta(
     propostaId: string,
-    payload: AprovarConverterPropostaRequest,
-  ): Observable<AprovarConverterPropostaResponse> {
-    return this.http.post<AprovarConverterPropostaResponse>(`${this.baseUrl}/propostas/${propostaId}/aprovar-e-converter`, payload);
+    payload: AprovarPropostaRequest,
+  ): Observable<AprovarPropostaResponse> {
+    return this.http.post<AprovarPropostaResponse>(`${this.baseUrl}/propostas/${propostaId}/aprovar`, payload);
   }
 
   listarEspecialidades(): Observable<EspecialidadeResumo[]> {
