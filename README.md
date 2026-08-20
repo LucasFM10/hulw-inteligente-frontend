@@ -1,354 +1,142 @@
-# 🏥 HULW Inteligente — Frontend
+# HULW Inteligente - Frontend
 
-Aplicação web para gestão inteligente da fila cirúrgica e agenda operatória do **Hospital Universitário Lauro Wanderley (HULW)**, desenvolvida com **Angular 21** e **TailwindCSS**.
+Aplicação Angular para a fila cirúrgica, programação operatória e portal do
+paciente do Hospital Universitário Lauro Wanderley (HULW).
 
-O sistema provê duas interfaces distintas: um **painel administrativo** para a equipe hospitalar gerenciar a fila cirúrgica e montar agendas, e um **portal do paciente** acessível via links seguros (JWT) enviados por WhatsApp.
+## Estado atual
 
----
+A interface administrativa cobre o happy path dos Processos 01 a 09:
 
-## 📑 Índice
+1. consultar e manter a demanda na fila e executar a busca ativa;
+2. consultar pacientes elegíveis para programação;
+3. preparar agendas mensais em `RASCUNHO` e suas sessões;
+4. gerar uma proposta CP-SAT sobre sessões que já existem;
+5. revisar conflitos, itens, versões e justificativas;
+6. aprovar uma versão e, em ação separada, aplicá-la à agenda;
+7. fazer ajustes finais com justificativa e consultar o histórico;
+8. consolidar a agenda;
+9. consultar e exportar o mapa oficial, abrir a explicação do item e executar o Bate Mapa.
 
-- [Visão Geral](#-visão-geral)
-- [Stack Tecnológica](#-stack-tecnológica)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
-- [Módulos e Funcionalidades](#-módulos-e-funcionalidades)
-- [Arquitetura de Autenticação](#-arquitetura-de-autenticação)
-- [Roteamento](#-roteamento)
-- [Comunicação com o Backend](#-comunicação-com-o-backend)
-- [Como Executar Localmente](#-como-executar-localmente)
-- [Deploy em Produção (Vercel)](#-deploy-em-produção-vercel)
+A aplicação não implementa o Processo 10. Retificação pós-publicação, retorno
+completo à fila e integração produtiva com o AGHU continuam fora do escopo.
 
----
+O contrato funcional canônico está no repositório do backend, em
+`processos-e-fluxos/00-VISAO-GERAL.md`. O [guia visual](guia_visual.md)
+descreve as telas e os estados desta interface.
 
-## 🔭 Visão Geral
+## Regra de publicação
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                       HULW Inteligente — Frontend                      │
-│                                                                         │
-│  ┌──────────────────────────────┐   ┌────────────────────────────────┐ │
-│  │    PAINEL ADMINISTRATIVO     │   │     PORTAL DO PACIENTE         │ │
-│  │                              │   │                                │ │
-│  │  • Login (Supabase Auth)     │   │  • Validação de Identidade    │ │
-│  │  • Dashboard de Fila (KPIs) │   │    (CPF + Data de Nascimento) │ │
-│  │  • Gestão da Fila Cirúrgica │   │  • Atualização de Status       │ │
-│  │  • Busca Ativa (WhatsApp)   │   │    (Confirmar / Cancelar)      │ │
-│  │  • Agenda Cirúrgica Mensal  │   │  • Confirmação de Cirurgia    │ │
-│  │  • Sessões + Itens          │   │    (Aceitar / Recusar)         │ │
-│  │  • Auto-Preenchimento       │   │                                │ │
-│  │  • Desfecho Cirúrgico       │   │                                │ │
-│  └──────────────┬───────────────┘   └─────────────┬──────────────────┘ │
-│                 │                                  │                    │
-│                 ▼                                  ▼                    │
-│         ┌─────────────────────────────────────────────────┐            │
-│         │            constants.ts (CONFIG)                 │            │
-│         │  Detecção automática: localhost vs produção      │            │
-│         └────────────────────┬────────────────────────────┘            │
-└──────────────────────────────┼──────────────────────────────────────────┘
-                               │ HTTPS (REST JSON)
-                               ▼
-                  ┌─────────────────────────┐
-                  │   FastAPI Backend API    │
-                  │  (hulw-inteligente-backend)│
-                  └─────────────────────────┘
+O otimizador gera uma proposta e não publica diretamente. O fluxo vigente é:
+
+```text
+agenda RASCUNHO com sessões existentes
+  -> proposta gerada
+  -> revisão e versionamento
+  -> aprovação da versão corrente
+  -> aplicação explícita na agenda
+  -> ajustes finais auditáveis
+  -> consolidação da agenda
+  -> mapa cirúrgico oficial
 ```
 
----
+A aplicação não cria agenda, sessão ou item oficial durante a geração da
+proposta. O endpoint legado de preenchimento automático é apenas compatível com
+a geração de proposta e não representa publicação.
 
-## 🧰 Stack Tecnológica
+## Autenticação e autorização
 
-| Camada           | Tecnologia                     | Versão   |
-|------------------|--------------------------------|----------|
-| Framework        | Angular                        | 21.2.0   |
-| Linguagem        | TypeScript                     | 5.9.2    |
-| Estilização      | TailwindCSS                    | 3.4.19   |
-| Build Tool       | Angular CLI (`@angular/build`) | 21.2.0   |
-| HTTP Client      | Angular HttpClient             | 21.2.0   |
-| Reatividade      | RxJS                           | 7.8.x    |
-| Drag & Drop      | Angular CDK                    | 21.2.0   |
-| Time Picker      | ngx-material-timepicker        | 13.1.1   |
-| Markdown         | marked                         | 18.0.5   |
-| Diagramas        | Mermaid                        | 11.15.0  |
-| Testes           | Vitest                         | 4.0.8    |
-| Formatação       | Prettier                       | 3.8.1    |
-| Deploy           | Vercel (SPA estática)          | —        |
+O login administrativo chama `POST /api/admin/login`. O backend valida a
+identidade no Supabase Auth e devolve o JWT, armazenado pelo frontend em
+`localStorage`. O interceptor envia `Authorization: Bearer <token>` nas
+requisições administrativas.
 
----
+Autenticação não concede permissão por si só. O backend resolve papéis e
+permissões nas tabelas locais; um usuário autenticado sem vínculo local ativo
+recebe `403`. Não existe fallback administrativo no frontend.
 
-## 📁 Estrutura do Projeto
+O portal do paciente usa tokens próprios recebidos por link e não compartilha o
+fluxo de autorização administrativa.
 
-```
-hulw-inteligente-frontend/
-├── src/
-│   ├── app/
-│   │   ├── admin-login/                # Tela de login do administrador
-│   │   │   ├── admin-login.ts
-│   │   │   ├── admin-login.html
-│   │   │   └── admin-login.css
-│   │   │
-│   │   ├── admin-dashboard/            # Dashboard principal + gestão da fila
-│   │   │   ├── admin-dashboard.ts
-│   │   │   ├── admin-dashboard.html
-│   │   │   └── admin-dashboard.css
-│   │   │
-│   │   ├── admin-agenda/               # Módulo de agenda cirúrgica
-│   │   │   ├── agenda.ts               # AgendaService (HTTP client)
-│   │   │   ├── agenda-list/            # Listagem de agendas mensais
-│   │   │   │   ├── agenda-list.ts
-│   │   │   │   └── agenda-list.html
-│   │   │   └── agenda-detail/          # Detalhe: sessões, itens, preenchimento
-│   │   │       ├── agenda-detail.ts
-│   │   │       └── agenda-detail.html
-│   │   │
-│   │   ├── patient-portal/             # Portal do paciente (link mágico)
-│   │   │   ├── patient-portal.ts
-│   │   │   └── patient-portal.html
-│   │   │
-│   │   ├── identity-validation/        # Validação de identidade (CPF + nascimento)
-│   │   │   ├── identity-validation.ts
-│   │   │   └── identity-validation.html
-│   │   │
-│   │   ├── surgical-update-form/       # Formulário de atualização de status
-│   │   │   ├── surgical-update-form.ts
-│   │   │   └── surgical-update-form.html
-│   │   │
-│   │   ├── confirmar-cirurgia/         # Confirmação de cirurgia pelo paciente
-│   │   │   ├── confirmar-cirurgia.component.ts
-│   │   │   └── confirmar-cirurgia.component.html
-│   │   │
-│   │   ├── docs-projeto/               # Página de documentação do projeto (Markdown + Mermaid)
-│   │   │
-│   │   ├── admin-auth.service.ts       # Serviço de autenticação (login/logout/token)
-│   │   ├── admin-auth.guard.ts         # Guard funcional (protege rotas admin)
-│   │   ├── admin-auth.interceptor.ts   # Interceptor HTTP (injeta Bearer token)
-│   │   ├── fila.service.ts             # Serviço da fila cirúrgica (CRUD + busca ativa)
-│   │   ├── constants.ts                # CONFIG: URLs dinâmicas (dev vs prod)
-│   │   ├── app.routes.ts               # Definição de rotas
-│   │   ├── app.config.ts               # Providers globais (router, HTTP, interceptors)
-│   │   ├── app.ts                      # Componente raiz
-│   │   └── app.html                    # Template raiz (<router-outlet>)
-│   │
-│   ├── main.ts                         # Bootstrap da aplicação
-│   ├── index.html                      # HTML principal (SPA entry point)
-│   └── styles.css                      # Estilos globais (TailwindCSS)
-│
-├── public/                             # Assets estáticos
-├── angular.json                        # Configuração do Angular CLI
-├── package.json                        # Dependências e scripts NPM
-├── tailwind.config.js                  # Configuração do TailwindCSS
-├── tsconfig.json                       # Configuração TypeScript base
-├── tsconfig.app.json                   # Configuração TypeScript da aplicação
-├── .gitignore
-├── .prettierrc                         # Configuração do Prettier
-└── README.md
+## Principais rotas
+
+| Rota | Finalidade |
+|---|---|
+| `/login` | Login administrativo |
+| `/admin` | Dashboard e fila cirúrgica |
+| `/admin/agenda` | Agendas mensais |
+| `/admin/agenda/:id` | Sessões, aplicação, ajustes, histórico e consolidação |
+| `/admin/otimizacao/gerar` | Geração de proposta |
+| `/admin/otimizacao/propostas/:propostaId` | Análise, versões, aprovação e aplicação |
+| `/admin/programacao/mapa/diario` | Mapa oficial diário |
+| `/admin/programacao/mapa/semanal` | Mapa oficial semanal |
+| `/admin/salas-cirurgicas` | Cadastro de salas |
+| `/admin/equipamentos` | Cadastro de equipamentos |
+| `/admin/materiais` | Cadastro de materiais |
+| `/admin/opme` | Cadastro de OPME |
+| `/atualizar` | Busca ativa pelo paciente |
+| `/confirmar-cirurgia` | Confirmação de cirurgia |
+| `/docs-projeto` | Guia visual renderizado |
+
+Todas as rotas `/admin/*` são protegidas por `adminAuthGuard`. A autorização
+efetiva de cada operação permanece no backend.
+
+## Estrutura relevante
+
+```text
+src/app/
+  admin-agenda/             agendas, sessões e ajustes
+  admin-dashboard/          fila e busca ativa
+  admin-otimizacao/         geração, análise, versões, aprovação e aplicação
+  admin-mapa-cirurgico/     mapas, exportações, explicação e Bate Mapa
+  admin-salas/              salas cirúrgicas
+  admin-equipamentos/       equipamentos
+  admin-materiais/          materiais
+  admin-opme/               OPME
+  patient-portal/           fluxo de busca ativa do paciente
+  confirmar-cirurgia/       resposta à convocação cirúrgica
+  admin-auth.*              sessão administrativa, guard e interceptor
+  constants.ts              URLs locais e de produção
+public/docs-projeto/
+  guia_visual.md            cópia publicada do guia visual
 ```
 
----
+## Stack
 
-## 🧩 Módulos e Funcionalidades
+- Angular 21.2 e TypeScript 5.9;
+- RxJS 7.8;
+- Tailwind CSS 3.4;
+- Angular CDK;
+- Vitest 4;
+- Markdown com `marked` e diagramas com Mermaid.
 
-### 1. Login Administrativo (`admin-login/`)
+As versões exatas estão em `package.json` e `package-lock.json`.
 
-Tela de autenticação para a equipe hospitalar. Comunica-se com o endpoint `POST /api/admin/login` do backend, que por sua vez autentica contra o **Supabase Auth**. O token JWT retornado é armazenado no `localStorage`.
+## Execução local
 
-### 2. Dashboard & Gestão da Fila (`admin-dashboard/`)
-
-Painel central do sistema. Exibe:
-
-- **Cards de KPI**: total de pacientes, pendentes, mensagens enviadas, confirmados, cancelados, oncológicos, medidas judiciais
-- **Tabela da fila**: listagem completa com filtros por status de busca ativa, status da fila, prioridade, medida judicial e situação (ativo/inativo)
-- **Edição inline**: possibilidade de editar prioridade, observações e ativo/inativo diretamente na tabela
-- **Histórico**: visualização cronológica de todos os eventos de uma entrada na fila
-- **Busca Ativa**: botão para gerar lote de links mágicos (até 14 pacientes pendentes) para envio via WhatsApp
-
-### 3. Agenda Cirúrgica (`admin-agenda/`)
-
-Módulo completo para montagem de agendas cirúrgicas mensais por especialidade:
-
-- **Listagem de Agendas** (`agenda-list/`): visualização de todas as agendas, filtráveis por ano, mês, status e especialidade. Criação de novas agendas.
-- **Detalhe da Agenda** (`agenda-detail/`): visão completa de uma agenda com:
-  - **Sessões cirúrgicas**: criação, edição, consolidação e cancelamento. Cada sessão tem data, turno (manhã/tarde/noite/integral), sala, cirurgião responsável, hora início/fim.
-  - **Itens da agenda**: adição manual de pacientes elegíveis à sessão, com validação de conflitos de sala e cirurgião. Suporte a drag & drop para reordenação.
-  - **Auto-preenchimento** (Fase 7): preenchimento automático da sessão com pacientes confirmados da fila, respeitando tempo médio dos procedimentos e conflitos.
-  - **Substituição** (Fase 4): troca de pacientes mantendo o slot (horário, sala, médico).
-  - **Envio de confirmação** (Fase 5): geração de link JWT (72h) para o paciente confirmar presença.
-  - **Desfecho cirúrgico** (Fase 6): registro de cirurgia realizada ou não (com motivo).
-
-### 4. Portal do Paciente (`patient-portal/`, `identity-validation/`, `surgical-update-form/`)
-
-Fluxo acessado pelo paciente ao clicar no link mágico recebido via WhatsApp:
-
-```
-Link mágico (JWT 48h)
-        │
-        ▼
-┌─────────────────────────┐
-│  Validação de Identidade │  ← 3 dígitos CPF + Data de Nascimento
-└──────────┬──────────────┘
-           │ (sucesso)
-           ▼
-┌─────────────────────────┐
-│  Formulário de Status    │  ← Confirmar presença / Cancelar vaga
-└─────────────────────────┘
-```
-
-### 5. Confirmação de Cirurgia (`confirmar-cirurgia/`)
-
-Página standalone acessível via link JWT (72h) gerado pelo administrador. Exibe ao paciente os detalhes da cirurgia agendada (procedimento, data, turno, horário estimado, sala, orientações) e permite aceitar ou recusar com motivo.
-
-### 6. Documentação do Projeto (`docs-projeto/`)
-
-Página interativa que renderiza documentação em Markdown com suporte a diagramas Mermaid, utilizada para documentação técnica interna do projeto.
-
----
-
-## 🔐 Arquitetura de Autenticação
-
-O sistema implementa dois fluxos de autenticação distintos:
-
-### Fluxo Administrativo (Supabase Auth)
-
-```
-┌─────────┐     ┌──────────┐     ┌─────────┐     ┌─────────────┐
-│  Login   │────▶│ Backend  │────▶│Supabase │────▶│   Token     │
-│  Form    │     │ /admin/  │     │  Auth   │     │ JWT salvo   │
-│          │     │ login    │     │         │     │ localStorage│
-└─────────┘     └──────────┘     └─────────┘     └──────┬──────┘
-                                                         │
-                                          ┌──────────────┴──────────────┐
-                                          │   adminAuthInterceptor      │
-                                          │   Injeta Authorization:     │
-                                          │   Bearer <token> em rotas   │
-                                          │   que contenham /api/admin  │
-                                          └─────────────────────────────┘
-```
-
-| Componente            | Arquivo                       | Responsabilidade                             |
-|-----------------------|-------------------------------|----------------------------------------------|
-| `AdminAuthService`    | `admin-auth.service.ts`       | Login, logout, getToken, isAuthenticated     |
-| `adminAuthGuard`      | `admin-auth.guard.ts`         | Protege rotas `/admin/*` → redireciona `/login` |
-| `adminAuthInterceptor`| `admin-auth.interceptor.ts`   | Injeta `Bearer` em requisições `/api/admin`  |
-
-### Fluxo do Paciente (JWT direto)
-
-O paciente recebe um link com token JWT na querystring (`?token=...`). O token é extraído pelo componente e enviado manualmente no header `Authorization` das requisições ao backend. Não passa pelo interceptor administrativo.
-
----
-
-## 🗺 Roteamento
-
-| Rota                        | Componente                  | Guard           | Descrição                                   |
-|-----------------------------|-----------------------------|-----------------|----------------------------------------------|
-| `/login`                    | `AdminLoginComponent`       | —               | Tela de login pública                        |
-| `/admin`                    | `AdminDashboard`            | `adminAuthGuard`| Dashboard + gestão da fila                   |
-| `/admin/fila`               | (redirect → `/admin`)       | —               | Alias para o dashboard                       |
-| `/admin/agenda`             | `AgendaList`                | `adminAuthGuard`| Listagem de agendas cirúrgicas               |
-| `/admin/agenda/:id`         | `AgendaDetail`              | `adminAuthGuard`| Detalhe da agenda (sessões + itens)          |
-| `/admin/programacao/mapa/diario` | `MapaCirurgicoPage`    | `adminAuthGuard`| Mapa cirurgico oficial por dia                 |
-| `/admin/programacao/mapa/semanal` | `MapaCirurgicoPage`   | `adminAuthGuard`| Mapa cirurgico oficial por semana              |
-| `/atualizar`                | `PatientPortalComponent`    | —               | Portal do paciente (link mágico)             |
-| `/confirmar-cirurgia`       | `ConfirmarCirurgiaComponent`| —               | Confirmação de cirurgia (lazy loaded)        |
-| `/docs-projeto`             | `DocsProjeto`               | —               | Documentação técnica (lazy loaded)           |
-| `/` (raiz)                  | (redirect → `/admin`)       | —               | Redireciona para o painel                    |
-
----
-
-## 🔌 Comunicação com o Backend
-
-As URLs da API são gerenciadas dinamicamente pelo arquivo `constants.ts`:
-
-```typescript
-const isLocalhost =
-  typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1');
-
-export const CONFIG = {
-  API_URL: isLocalhost
-    ? 'http://localhost:8000'
-    : 'https://hulw-inteligente-backend.vercel.app',
-
-  PORTAL_URL: isLocalhost
-    ? 'http://localhost:4200'
-    : window.location.origin,
-};
-```
-
-**Em desenvolvimento** (`localhost`): conecta à API em `http://localhost:8000`.
-**Em produção** (Vercel): conecta automaticamente a `https://hulw-inteligente-backend.vercel.app`.
-
-### Serviços HTTP
-
-| Serviço          | Arquivo             | Responsabilidade                                           |
-|------------------|---------------------|------------------------------------------------------------|
-| `FilaService`    | `fila.service.ts`   | CRUD da fila, busca ativa, resumo, histórico              |
-| `AgendaService`  | `agenda.ts`         | CRUD de agendas, sessões, itens, elegíveis, substituição  |
-| `MapaCirurgicoService` | `admin-mapa-cirurgico/mapa-cirurgico.service.ts` | Consultas, explicacoes, Bate Mapa e exportacoes PDF/XLSX |
-| `AdminAuthService`| `admin-auth.service.ts` | Login e gestão de sessão administrativa              |
-
----
-
-## 🚀 Como Executar Localmente
-
-### 1. Pré-requisitos
-
-- **Node.js** 18+ (recomendado: 20+)
-- **npm** 10+
-- Backend rodando localmente em `http://localhost:8000` ([ver README do backend](https://github.com/LucasFM10/hulw-inteligente-backend))
-
-### 2. Clonar e Instalar
+Pré-requisitos: Node.js compatível com Angular 21, npm e backend disponível em
+`http://localhost:8000`.
 
 ```bash
-git clone https://github.com/LucasFM10/hulw-inteligente-frontend.git
-cd hulw-inteligente-frontend
-
-npm install
-```
-
-### 3. Executar em Desenvolvimento
-
-```bash
-ng serve
-# ou
+npm ci
 npm start
 ```
 
-A aplicação estará disponível em: **`http://localhost:4200`**
+A interface fica em `http://localhost:4200`. Em localhost, `constants.ts`
+aponta para o backend local; fora dele, usa as URLs de produção configuradas no
+arquivo.
 
-O `constants.ts` detectará automaticamente o ambiente local e apontará para a API em `http://localhost:8000`.
-
-### 4. Build de Produção
+## Verificação
 
 ```bash
-ng build
-# ou
+npm test -- --watch=false
 npm run build
 ```
 
-Os artefatos são gerados em `dist/portal-paciente/`.
+O primeiro comando executa os testes uma vez. O segundo valida a compilação de
+produção e gera os artefatos em `dist/`.
 
-### 5. Executar Testes
+## Deploy
 
-```bash
-npm test
-```
-
----
-
-## ☁ Deploy em Produção (Vercel)
-
-O deploy é feito automaticamente pela Vercel a cada push na branch `master`.
-
-A Vercel detecta automaticamente o projeto Angular e executa `ng build`. O `constants.ts` detectará o hostname de produção e conectará à API em `https://hulw-inteligente-backend.vercel.app`.
-
-**URL de produção**: `https://hulw-inteligente-frontend.vercel.app`
-
-### Configuração Essencial na Vercel
-
-Para que o roteamento SPA funcione corretamente (evitando 404 em rotas como `/admin`), certifique-se de que existe um arquivo `vercel.json` na raiz ou configure o **Rewrites** no painel da Vercel para redirecionar todas as rotas para `index.html`.
-
----
-
-## 📜 Licença
-
-Projeto acadêmico desenvolvido para o **Hospital Universitário Lauro Wanderley (HULW/UFPB)**.
+O projeto é uma SPA estática preparada para Vercel. Antes de publicar, confirme
+as URLs em `src/app/constants.ts` e a disponibilidade das variáveis e
+migrations do backend. Migrations e seed pertencem exclusivamente ao backend.
