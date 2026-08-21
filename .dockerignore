@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+node_modules
+dist
+tmp
+out-tsc
+.angular
+coverage
+__screenshots__
+npm-debug.log
+README.md
+guia_visual.md
+teste.md

@@ -1,0 +1,4 @@
+window.__HULW_CONFIG__ = {
+  API_URL: "${API_PUBLIC_URL}",
+  PORTAL_URL: "${PORTAL_PUBLIC_URL}"
+};
