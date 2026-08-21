@@ -140,3 +140,16 @@ produção e gera os artefatos em `dist/`.
 O projeto é uma SPA estática preparada para Vercel. Antes de publicar, confirme
 as URLs em `src/app/constants.ts` e a disponibilidade das variáveis e
 migrations do backend. Migrations e seed pertencem exclusivamente ao backend.
+
+### Container de produção
+
+O `Dockerfile` usa Node apenas no estágio de build e serve o resultado com
+Nginx não-root na porta `8080`. A configuração de API é lida de
+`runtime-config.js`, gerado no startup a partir de:
+
+- `API_PUBLIC_URL`: base pública da API; no Compose, `/backend`;
+- `PORTAL_PUBLIC_URL`: URL pública usada nos links do portal.
+
+O Nginx entrega a SPA, responde `/healthz` e encaminha `/backend/*` para o
+serviço FastAPI. O Compose e os comandos operacionais estão no arquivo
+`DOCKER.md` do repositório backend, que deve estar no diretório irmão.
