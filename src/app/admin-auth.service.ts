@@ -1,10 +1,28 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, of, tap } from 'rxjs';
 import { CONFIG } from './constants';
 
-// ── Tipagens ─────────────────────────────────────────────────────────────────
+export type PapelUsuario =
+  | 'ADMINISTRADOR_GLOBAL'
+  | 'REVISOR_ESPECIALIDADE'
+  | 'VISUALIZADOR';
+
+export interface EspecialidadeUsuario {
+  id: string;
+  nome: string;
+}
+
+export interface UsuarioAtual {
+  id: string;
+  nome: string;
+  email: string;
+  ativo: boolean;
+  papel: PapelUsuario;
+  especialidades: EspecialidadeUsuario[];
+  troca_senha_obrigatoria: boolean;
+}
 
 export interface AdminLoginRequest {
   email: string;
@@ -18,65 +36,80 @@ export interface AdminLoginResponse {
   email: string;
 }
 
-// ── Constantes ────────────────────────────────────────────────────────────────
-
 const API_BASE = CONFIG.API_URL;
 const TOKEN_KEY = 'admin_access_token';
 const USER_EMAIL_KEY = 'admin_user_email';
-
-// ── Serviço ───────────────────────────────────────────────────────────────────
 
 @Injectable({ providedIn: 'root' })
 export class AdminAuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-
-  /** Estado reativo do e-mail do usuário logado (null = não autenticado). */
-  private readonly _currentUserEmail$ = new BehaviorSubject<string | null>(
+  private readonly currentUserSubject = new BehaviorSubject<UsuarioAtual | null>(null);
+  private readonly currentEmailSubject = new BehaviorSubject<string | null>(
     localStorage.getItem(USER_EMAIL_KEY)
   );
-  readonly currentUserEmail$ = this._currentUserEmail$.asObservable();
 
-  // ── Métodos públicos ────────────────────────────────────────────────────────
+  readonly currentUser$ = this.currentUserSubject.asObservable();
+  readonly currentUserEmail$ = this.currentEmailSubject.asObservable();
 
-  /**
-   * Autentica o administrador contra o backend.
-   * Em caso de sucesso, armazena o token e emite o estado do usuário.
-   */
   login(credentials: AdminLoginRequest): Observable<AdminLoginResponse> {
-    return this.http
-      .post<AdminLoginResponse>(`${API_BASE}/api/admin/login`, credentials)
-      .pipe(
-        tap((response) => {
-          localStorage.setItem(TOKEN_KEY, response.access_token);
-          localStorage.setItem(USER_EMAIL_KEY, response.email);
-          this._currentUserEmail$.next(response.email);
-        })
-      );
+    return this.http.post<AdminLoginResponse>(`${API_BASE}/api/admin/login`, credentials).pipe(
+      tap((response) => {
+        localStorage.setItem(TOKEN_KEY, response.access_token);
+        localStorage.setItem(USER_EMAIL_KEY, response.email);
+        this.currentEmailSubject.next(response.email);
+        this.currentUserSubject.next(null);
+      })
+    );
   }
 
-  /**
-   * Encerra a sessão: limpa o armazenamento e redireciona para /login.
-   */
+  loadCurrentUser(force = false): Observable<UsuarioAtual> {
+    const cached = this.currentUserSubject.value;
+    if (cached && !force) {
+      return of(cached);
+    }
+    return this.http.get<UsuarioAtual>(`${API_BASE}/api/admin/me`).pipe(
+      tap((usuario) => {
+        this.currentUserSubject.next(usuario);
+        localStorage.setItem(USER_EMAIL_KEY, usuario.email);
+        this.currentEmailSubject.next(usuario.email);
+      })
+    );
+  }
+
+  changePassword(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.post<void>(`${API_BASE}/api/admin/me/password`, {
+      senha_atual: senhaAtual,
+      nova_senha: novaSenha,
+    }).pipe(tap(() => {
+      const atual = this.currentUserSubject.value;
+      if (atual) {
+        this.currentUserSubject.next({ ...atual, troca_senha_obrigatoria: false });
+      }
+    }));
+  }
+
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_EMAIL_KEY);
-    this._currentUserEmail$.next(null);
+    this.currentUserSubject.next(null);
+    this.currentEmailSubject.next(null);
     this.router.navigate(['/login']);
   }
 
-  /**
-   * Retorna o token JWT armazenado, ou null se não houver sessão.
-   */
   getToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }
 
-  /**
-   * Indica se existe um token armazenado (sessão ativa).
-   * Nota: não valida a expiração do token no cliente.
-   */
   isAuthenticated(): boolean {
     return this.getToken() !== null;
+  }
+
+  get currentUser(): UsuarioAtual | null {
+    return this.currentUserSubject.value;
+  }
+
+  isGlobalAdmin(): boolean {
+    return this.currentUser?.papel === 'ADMINISTRADOR_GLOBAL';
   }
 }

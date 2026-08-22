@@ -11,7 +11,7 @@ import { CONFIG } from './constants';
  * Rotas de pacientes e domínios externos não são afetados.
  */
 export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
-  // Ignora domínios externos (ex: Supabase, APIs de terceiros)
+  // Ignora dominios externos e APIs de terceiros.
   if (req.url.startsWith('http://') || req.url.startsWith('https://')) {
     if (!req.url.startsWith(CONFIG.API_URL)) {
       return next(req);

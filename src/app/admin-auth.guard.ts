@@ -1,25 +1,36 @@
-import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 import { AdminAuthService } from './admin-auth.service';
 
-/**
- * Guard funcional que protege as rotas do painel administrativo.
- *
- * Uso nas rotas:
- *   { path: 'admin/dashboard', component: AdminDashboard, canActivate: [adminAuthGuard] }
- *
- * Comportamento:
- *   - Autenticado (token presente) → acesso liberado (true)
- *   - Não autenticado              → redireciona para /login e bloqueia (false)
- */
-export const adminAuthGuard: CanActivateFn = () => {
-  const authService = inject(AdminAuthService);
+export const adminAuthGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AdminAuthService);
   const router = inject(Router);
-
-  if (authService.isAuthenticated()) {
-    return true;
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/login']);
   }
 
-  // Redireciona para a tela de login e bloqueia acesso à rota solicitada
-  return router.createUrlTree(['/login']);
+  return auth.loadCurrentUser().pipe(
+    map((usuario) => {
+      if (usuario.troca_senha_obrigatoria && state.url !== '/admin/alterar-senha') {
+        return router.createUrlTree(['/admin/alterar-senha']);
+      }
+      return true;
+    }),
+    catchError(() => {
+      auth.logout();
+      return of(router.createUrlTree(['/login']));
+    })
+  );
+};
+
+export const adminGlobalGuard: CanActivateFn = () => {
+  const auth = inject(AdminAuthService);
+  const router = inject(Router);
+  return auth.loadCurrentUser().pipe(
+    map((usuario) => usuario.papel === 'ADMINISTRADOR_GLOBAL'
+      ? true
+      : router.createUrlTree(['/admin'])),
+    catchError(() => of(router.createUrlTree(['/login'])))
+  );
 };
