@@ -46,7 +46,7 @@ a geração de proposta e não representa publicação.
 ## Autenticação e autorização
 
 O login administrativo chama `POST /api/admin/login`. O backend valida a
-identidade no Supabase Auth e devolve o JWT, armazenado pelo frontend em
+identidade local no PostgreSQL e devolve o JWT, armazenado pelo frontend em
 `localStorage`. O interceptor envia `Authorization: Bearer <token>` nas
 requisições administrativas.
 

@@ -127,5 +127,5 @@ dos papéis locais resolvidos pelo backend.
 - Processo 10 e retificação pós-publicação não implementados;
 - retorno completo à fila após cancelamentos posteriores não implementado;
 - integração produtiva com AGHU pendente;
-- Supabase Auth permanece como provedor de identidade;
+- autenticação local por JWT e PostgreSQL substitui o provedor externo;
 - PostgreSQL e Alembic permanecem no backend como persistência e governança de schema.
