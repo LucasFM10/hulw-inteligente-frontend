@@ -8,12 +8,16 @@ import { AdminAuthService } from '../../admin-auth.service';
 describe('AdminSidebarComponent', () => {
   let component: AdminSidebarComponent;
   let fixture: ComponentFixture<AdminSidebarComponent>;
-  let authServiceMock: { logout: ReturnType<typeof vi.fn> };
+  let authServiceMock: {
+    logout: ReturnType<typeof vi.fn>;
+    isGlobalAdmin: ReturnType<typeof vi.fn>;
+  };
   let router: Router;
 
   beforeEach(async () => {
     authServiceMock = {
       logout: vi.fn(),
+      isGlobalAdmin: vi.fn(() => false),
     };
 
     await TestBed.configureTestingModule({
@@ -111,5 +115,16 @@ describe('AdminSidebarComponent', () => {
     fixture.detectChanges();
     const activeLink = fixture.debugElement.query(By.css('a[routerLink="/admin/salas-cirurgicas"]'));
     expect(activeLink).toBeTruthy();
+  });
+
+  it('exibe a gestao de usuarios somente para administrador global', () => {
+    expect(fixture.debugElement.query(By.css('a[routerLink="/admin/usuarios"]'))).toBeNull();
+
+    fixture.destroy();
+    authServiceMock.isGlobalAdmin.mockReturnValue(true);
+    fixture = TestBed.createComponent(AdminSidebarComponent);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('a[routerLink="/admin/usuarios"]'))).toBeTruthy();
   });
 });

@@ -15,7 +15,11 @@ import { AdminAuthService } from '../../admin-auth.service';
   templateUrl: './admin-sidebar.component.html',
 })
 export class AdminSidebarComponent {
-  private readonly authService = inject(AdminAuthService);
+  readonly authService = inject(AdminAuthService);
+
+  canManageUsers(): boolean {
+    return this.authService.isGlobalAdmin?.() ?? false;
+  }
 
   /**
    * Encerra a sessão do administrador através do AdminAuthService.

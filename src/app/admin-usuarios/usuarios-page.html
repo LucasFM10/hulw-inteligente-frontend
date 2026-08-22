@@ -1,0 +1,46 @@
+<div class="min-h-screen bg-slate-50 md:flex">
+  <app-admin-sidebar></app-admin-sidebar>
+  <main class="min-w-0 flex-1">
+    <header class="border-b border-slate-200 bg-white px-5 py-5 md:px-8">
+      <div class="flex items-center justify-between gap-4">
+        <div><h1 class="text-xl font-bold text-slate-900">Usuarios</h1><p class="mt-1 text-sm text-slate-500">Acesso, papeis e especialidades</p></div>
+        <button type="button" (click)="newUser()" class="rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700">Novo usuario</button>
+      </div>
+    </header>
+
+    <section class="p-5 md:p-8">
+      <p *ngIf="error()" class="mb-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ error() }}</p>
+      <p *ngIf="success()" class="mb-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ success() }}</p>
+      <p *ngIf="loading()" class="py-10 text-center text-sm text-slate-500">Carregando...</p>
+
+      <div *ngIf="!loading()" class="overflow-x-auto border border-slate-200 bg-white">
+        <table class="w-full min-w-[760px] text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Usuario</th><th class="px-4 py-3">Papel</th><th class="px-4 py-3">Especialidades</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Acoes</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr *ngFor="let usuario of usuarios()">
+              <td class="px-4 py-3"><strong class="block text-slate-900">{{ usuario.nome }}</strong><span class="text-slate-500">{{ usuario.email }}</span></td>
+              <td class="px-4 py-3 text-slate-700">{{ usuario.papel }}</td>
+              <td class="max-w-xs px-4 py-3 text-slate-600">{{ usuario.especialidades.length ? usuario.especialidades[0].nome + (usuario.especialidades.length > 1 ? ' +' + (usuario.especialidades.length - 1) : '') : 'Todas / nenhuma restricao' }}</td>
+              <td class="px-4 py-3"><span [class]="usuario.ativo ? 'text-emerald-700' : 'text-slate-500'">{{ usuario.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+              <td class="px-4 py-3 text-right"><button type="button" (click)="edit(usuario)" class="mr-3 font-medium text-sky-700 hover:underline">Editar</button><button type="button" (click)="toggleActive(usuario)" class="font-medium text-slate-600 hover:underline">{{ usuario.ativo ? 'Desativar' : 'Ativar' }}</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div *ngIf="createMode() || selectedId()" class="fixed inset-0 z-40 flex justify-end bg-slate-950/30" (click)="cancel()">
+      <form class="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-xl" (click)="$event.stopPropagation()" (ngSubmit)="save()">
+        <div class="mb-6 flex items-center justify-between"><h2 class="text-lg font-bold text-slate-900">{{ createMode() ? 'Novo usuario' : 'Editar usuario' }}</h2><button type="button" (click)="cancel()" aria-label="Fechar" class="text-2xl text-slate-400">&times;</button></div>
+        <label class="field">Nome<input name="nome" [(ngModel)]="form.nome" required minlength="2" /></label>
+        <label class="field">E-mail<input name="email" [(ngModel)]="form.email" type="email" required /></label>
+        <label *ngIf="createMode()" class="field">Senha temporaria<input name="senha" [(ngModel)]="form.senha_temporaria" type="password" required minlength="10" autocomplete="new-password" /></label>
+        <label class="field">Papel<select name="papel" [(ngModel)]="form.papel"><option *ngFor="let papel of papeis" [value]="papel.value">{{ papel.label }}</option></select></label>
+        <fieldset class="mb-5"><legend class="mb-2 text-sm font-medium text-slate-700">Especialidades</legend><label *ngFor="let especialidade of especialidades()" class="flex items-center gap-2 py-1 text-sm text-slate-700"><input type="checkbox" [checked]="hasEspecialidade(especialidade.id)" (change)="toggleEspecialidade(especialidade.id, $any($event.target).checked)" />{{ especialidade.nome }}</label></fieldset>
+        <label class="mb-6 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="ativo" [(ngModel)]="form.ativo" />Usuario ativo</label>
+        <div class="flex justify-end gap-3 border-t border-slate-200 pt-4"><button type="button" (click)="cancel()" class="rounded-md border border-slate-300 px-4 py-2 text-sm">Cancelar</button><button type="submit" [disabled]="saving()" class="rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Salvar</button></div>
+        <div *ngIf="selectedId()" class="mt-8 border-t border-slate-200 pt-6"><h3 class="mb-3 text-sm font-bold text-slate-900">Redefinir senha</h3><div class="flex gap-2"><input class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm" [(ngModel)]="resetPassword" name="resetPassword" type="password" minlength="10" placeholder="Senha temporaria" autocomplete="new-password" /><button type="button" (click)="reset()" [disabled]="resetPassword.length < 10 || saving()" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium disabled:opacity-50">Redefinir</button></div></div>
+      </form>
+    </div>
+  </main>
+</div>

@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { AdminDashboard } from './admin-dashboard/admin-dashboard';
 import { PatientPortalComponent } from './patient-portal/patient-portal';
 import { AdminLoginComponent } from './admin-login/admin-login';
-import { adminAuthGuard } from './admin-auth.guard';
+import { adminAuthGuard, adminGlobalGuard } from './admin-auth.guard';
 import { AgendaList } from './admin-agenda/agenda-list/agenda-list';
 import { AgendaDetail } from './admin-agenda/agenda-detail/agenda-detail';
 
@@ -14,6 +14,17 @@ export const routes: Routes = [
 
   // Tela de login (pública)
   { path: 'login', component: AdminLoginComponent },
+
+  {
+    path: 'admin/alterar-senha',
+    loadComponent: () => import('./admin-alterar-senha/alterar-senha').then(m => m.AlterarSenha),
+    canActivate: [adminAuthGuard],
+  },
+  {
+    path: 'admin/usuarios',
+    loadComponent: () => import('./admin-usuarios/usuarios-page').then(m => m.UsuariosPage),
+    canActivate: [adminAuthGuard, adminGlobalGuard],
+  },
 
   // Painel admin — protegido pelo guard de autenticação
   {

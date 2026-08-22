@@ -185,6 +185,18 @@
       </svg>
       OPME
     </a>
+
+    <a
+      *ngIf="canManageUsers()"
+      routerLink="/admin/usuarios"
+      routerLinkActive="bg-slate-700 text-white [&>svg]:text-sky-400"
+      class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+    >
+      <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.125c0-2.278-2.015-4.125-4.5-4.125S6 16.847 6 19.125m4.5-7.875a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm5.25.75a2.625 2.625 0 1 0 0-5.25m1.875 11.625c0-1.657-1.151-3.075-2.775-3.663" />
+      </svg>
+      Usuarios
+    </a>
   </nav>
 
   <!-- Rodapé / Botão de Logout -->

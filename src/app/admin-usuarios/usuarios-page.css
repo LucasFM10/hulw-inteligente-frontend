@@ -1,0 +1,4 @@
+:host { display: block; }
+.field { display: block; margin-bottom: 1.25rem; font-size: .875rem; font-weight: 500; color: #334155; }
+.field input, .field select { display: block; width: 100%; margin-top: .375rem; border: 1px solid #cbd5e1; border-radius: .375rem; padding: .625rem .75rem; font-weight: 400; color: #0f172a; background: #fff; }
+.field input:focus, .field select:focus { outline: 2px solid #0ea5e9; outline-offset: 1px; }
